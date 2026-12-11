@@ -77,6 +77,15 @@ input{font-size:16px}
 .bar{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 12px);transform:translateX(-50%);display:flex;align-items:center;z-index:5;
  background:color-mix(in srgb,var(--card) 88%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:999px;padding:2px}
 .bar b{min-width:150px;text-align:center;font-weight:500;text-transform:capitalize}
+.card h2{display:flex;justify-content:space-between;align-items:center;gap:8px}
+#nx{color:var(--ink)}
+select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:4px 8px;text-transform:capitalize}
+.bud{display:block}
+.bud .r{display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.bud .track{max-width:none}
+li.sub{color:var(--mut);font-size:12.5px;padding-bottom:4px;margin-top:6px}
+.dl{min-width:84px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
+select{font-size:16px}
 </style>
 </head>
 <body>
@@ -106,13 +115,15 @@ input{font-size:16px}
         <div><span>Gastos</span><strong id="gas" style="color:var(--out)"></strong></div>
       </div>
       <div class="track"><i id="pct"></i></div>
-      <small id="ptx"></small>
+      <small id="ptx"></small><small id="warn" style="color:var(--out)"></small>
     </section>
     <div class="grid">
       <section class="card s5"><h2>Gastos por categoría</h2><div class="don"><canvas id="cDon"></canvas></div><ul id="cats"></ul></section>
       <section class="card s7"><h2 id="t1">Ingresos y gastos</h2><div class="cv"><canvas id="cBar"></canvas></div></section>
       <section class="card s7"><h2>Balance acumulado</h2><div class="cv"><canvas id="cLin"></canvas></div></section>
-      <section class="card s5"><h2>Suscripciones activas</h2><ul id="subs"></ul></section>
+      <section class="card s5"><h2>Suscripciones <span id="nx"></span></h2><ul id="subs"></ul></section>
+      <section class="card s5"><h2>Presupuestos</h2><ul id="buds"></ul></section>
+      <section class="card s7"><h2>Comparar con <select id="cmp" aria-label="Mes con el que comparar"></select></h2><ul id="cmpl"></ul></section>
       <section class="card s12"><h2>Movimientos del mes</h2><ul id="movs"></ul></section>
     </div>
     <p class="foot" id="upd"></p>
@@ -217,9 +228,14 @@ function render(){
     options:{maintainAspectRatio:false,scales:{x,y},plugins:{legend:{display:false},tooltip:tip()}}});
 
   // Suscripciones
-  const S=D.suscripciones.filter(s=>s.estado==='Activa'),tot=S.reduce((a,s)=>a+s.importe,0);
-  $('#subs').innerHTML=S.length?S.map(s=>
-    `<li><span class="t">${esc(s.nombre)}<small>Día ${s.dia} de cada mes</small></span><b>${eur(s.importe)}</b></li>`).join('')
+  const S=D.suscripciones.filter(s=>s.estado==='Activa'),tot=S.reduce((a,s)=>a+s.importe,0),
+    t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()),ymN=now.getFullYear()*100+now.getMonth()+1,
+    nxt=S.map(s=>{const k=s.ult>=ymN?1:0,dd=new Date(now.getFullYear(),now.getMonth()+k+1,0).getDate(),
+      f=new Date(now.getFullYear(),now.getMonth()+k,Math.min(s.dia,dd));return {...s,f:f<t0?t0:f}}).sort((a,b)=>a.f-b.f),
+    cu=f=>{const n=Math.round((f-t0)/864e5);return n<1?'hoy':n===1?'mañana':'en '+n+' días'};
+  $('#nx').textContent=nxt.length?'Próximo cobro '+cu(nxt[0].f):'';
+  $('#subs').innerHTML=nxt.length?nxt.map(s=>
+    `<li><span class="t">${esc(s.nombre)}<small>${s.f.toLocaleDateString('es-ES',{day:'numeric',month:'short'})}, ${cu(s.f)}</small></span><b>${eur(s.importe)}</b></li>`).join('')
     +`<li class="tot"><span class="t">Total al mes</span><b>${eur(tot)}</b></li>`
     :'<li class="empty">Aún no tienes suscripciones. Añádelas con el atajo Suscripciones.</li>';
 
@@ -231,7 +247,41 @@ function render(){
       <span class="t">${esc(r.s||r.c)}<small>${esc(det)}</small></span>
       <b class="${ing?'pos':''}">${ing?'+':'−'}${eur(r.m)}</b></li>`}).join('')
     :'<li class="empty">Sin movimientos este mes</li>';
+  extras();
 }
+
+const SUM=(a,t)=>a.filter(r=>r.t===t).reduce((s,r)=>s+r.m,0),
+  CG=a=>{const o={};a.filter(r=>r.t==='Gasto').forEach(r=>o[r.c]=(o[r.c]||0)+r.m);return o};
+
+function extras(){
+  const mes=D.registros.filter(r=>r.f.startsWith(Y+'-'+pad(M))),c=CG(mes),B=D.presupuestos||{},
+    bs=Object.entries(B).map(([n,l])=>({n,l,v:c[n]||0})).sort((a,b)=>b.v/b.l-a.v/a.l);
+  $('#buds').innerHTML=bs.length?bs.map(b=>{
+    const p=b.v/b.l,col=p>1?'var(--out)':p>=.8?'#d9a441':'var(--in)';
+    return `<li class="bud"><div class="r"><span class="t">${esc(b.n)}<small>${p>1?'Pasado por '+eur(b.v-b.l):'Quedan '+eur(b.l-b.v)}</small></span><b>${eur(b.v)} <span class="m">/ ${eur(b.l)}</span></b></div><div class="track"><i style="width:${Math.min(100,p*100)}%;background:${col}"></i></div></li>`}).join('')
+    :'<li class="empty">Define límites en la pestaña Presupuestos de tu hoja.</li>';
+  const ex=bs.filter(b=>b.v>b.l).map(b=>b.n);
+  $('#warn').textContent=ex.length?'Te has pasado en '+ex.join(', ')+'.':'';
+  cmpRender();
+}
+
+function cmpRender(){
+  const R=D.registros,o=[];
+  for(let i=1;i<=12;i++){const d=new Date(Y,M-1-i,1);o.push(d.getFullYear()+'-'+pad(d.getMonth()+1))}
+  const sel=$('#cmp'),prev=sel.value;
+  sel.innerHTML=o.map(k=>`<option value="${k}">${MES[+k.slice(5)-1]} ${k.slice(0,4)}</option>`).join('');
+  sel.value=o.includes(prev)?prev:o[0];
+  const a=R.filter(r=>r.f.startsWith(Y+'-'+pad(M))),b=R.filter(r=>r.f.startsWith(sel.value)),
+    dl=(x,y,up)=>{const d=x-y;if(Math.abs(d)<.005)return '<span class="m">igual</span>';
+      return `<span style="color:var(${(d>0)===up?'--in':'--out'})">${d>0?'+':'−'}${eur(Math.abs(d))}</span>`},
+    row=(n,x,y,up)=>`<li><span class="t">${esc(n)}<small>antes ${eur(y)}</small></span><b>${eur(x)}</b><span class="dl">${dl(x,y,up)}</span></li>`,
+    i1=SUM(a,'Ingreso'),i2=SUM(b,'Ingreso'),g1=SUM(a,'Gasto'),g2=SUM(b,'Gasto'),c1=CG(a),c2=CG(b),
+    cats=[...new Set([...Object.keys(c1),...Object.keys(c2)])].sort((x,y)=>Math.max(c2[y]||0,c1[y]||0)-Math.max(c2[x]||0,c1[x]||0)).slice(0,6);
+  $('#cmpl').innerHTML=row('Ingresos',i1,i2,true)+row('Gastos',g1,g2,false)+row('Balance',i1-g1,i2-g2,true)
+    +(cats.length?'<li class="sub">Gastos por categoría</li>'+cats.map(n=>row(n,c1[n]||0,c2[n]||0,false)).join(''):'');
+}
+$('#cmp').onchange=cmpRender;
+
 
 let sx=0,sy=0;
 document.addEventListener('touchstart',e=>{sx=e.touches[0].clientX;sy=e.touches[0].clientY},{passive:true});
