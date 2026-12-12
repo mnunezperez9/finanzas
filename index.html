@@ -86,9 +86,17 @@ select{font:inherit;color:var(--ink);background:var(--card);border:1px solid var
 li.sub{color:var(--mut);font-size:12.5px;padding-bottom:4px;margin-top:6px}
 .dl{min-width:84px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums}
 select{font-size:16px}
+.seg{display:flex;background:var(--line);border-radius:999px;padding:2px}
+.seg button{border-radius:999px;padding:4px 14px;min-height:30px;min-width:0;font-size:13px}
+.seg button.on{background:var(--card)}
+body[data-v=m] .yo,body[data-v=a] .mo{display:none}
+body[data-v=a] .both{grid-column:span 6}
+body[data-v=a] #objc{grid-column:span 12}
+@media(max-width:780px){body[data-v=a] .both,body[data-v=a] #objc{grid-column:span 12}}
+.sp{color:var(--mut);display:flex}
 </style>
 </head>
-<body>
+<body data-v="m">
 <main>
 <section id="setup" hidden>
   <h1>Conecta tu hoja</h1>
@@ -102,7 +110,7 @@ select{font-size:16px}
 
 <div id="app" hidden>
   <header>
-    <span class="brand">Finanzas</span>
+    <div style="display:flex;align-items:center;gap:16px"><span class="brand">Finanzas</span><div class="seg"><button id="vm" class="on">Mes</button><button id="va">Año</button></div></div>
     <div><button id="ref" aria-label="Actualizar datos">↻</button><button id="cog" aria-label="Ajustes de conexión">⚙</button></div>
   </header>
   <p id="err" role="alert"></p>
@@ -113,18 +121,22 @@ select{font-size:16px}
       <div class="stats">
         <div><span>Ingresos</span><strong id="ing" style="color:var(--in)"></strong></div>
         <div><span>Gastos</span><strong id="gas" style="color:var(--out)"></strong></div>
+        <div><span>Ahorro</span><strong id="sav"></strong></div>
       </div>
       <div class="track"><i id="pct"></i></div>
       <small id="ptx"></small><small id="warn" style="color:var(--out)"></small>
     </section>
     <div class="grid">
-      <section class="card s5"><h2>Gastos por categoría</h2><div class="don"><canvas id="cDon"></canvas></div><ul id="cats"></ul></section>
-      <section class="card s7"><h2 id="t1">Ingresos y gastos</h2><div class="cv"><canvas id="cBar"></canvas></div></section>
-      <section class="card s7"><h2>Balance acumulado</h2><div class="cv"><canvas id="cLin"></canvas></div></section>
-      <section class="card s5"><h2>Suscripciones <span id="nx"></span></h2><ul id="subs"></ul></section>
-      <section class="card s5"><h2>Presupuestos</h2><ul id="buds"></ul></section>
-      <section class="card s7"><h2>Comparar con <select id="cmp" aria-label="Mes con el que comparar"></select></h2><ul id="cmpl"></ul></section>
-      <section class="card s12"><h2>Movimientos del mes</h2><ul id="movs"></ul></section>
+      <section class="card s5 mo"><h2>Gastos por categoría</h2><div class="don"><canvas id="cDon"></canvas></div><ul id="cats"></ul></section>
+      <section class="card s7 both"><h2 id="t1">Ingresos y gastos</h2><div class="cv"><canvas id="cBar"></canvas></div></section>
+      <section class="card s7 both"><h2>Balance acumulado</h2><div class="cv"><canvas id="cLin"></canvas></div></section>
+      <section class="card s5 mo"><h2>Suscripciones <span id="nx"></span></h2><ul id="subs"></ul></section>
+      <section class="card s5 mo"><h2>Presupuestos</h2><ul id="buds"></ul></section>
+      <section class="card s7 mo"><h2>Comparar con <select id="cmp" aria-label="Mes con el que comparar"></select></h2><ul id="cmpl"></ul></section>
+      <section class="card s7 yo"><h2>Gastos por categoría del año</h2><ul id="ycat"></ul></section>
+      <section class="card s5 yo"><h2>Resumen del año</h2><ul id="ysum"></ul></section>
+      <section class="card s5" id="objc"><h2>Objetivos de ahorro</h2><ul id="obj"></ul></section>
+      <section class="card s7 mo"><h2>Movimientos del mes</h2><ul id="movs"></ul></section>
     </div>
     <p class="foot" id="upd"></p>
   </div>
@@ -141,7 +153,7 @@ const $=s=>document.querySelector(s),
   COL=['#2e7d6b','#d9a441','#4f7cac','#cf4a5f','#8a6fb0','#5aa6a0','#b9855a','#7d8a83'],
   now=new Date(),
   css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-let cfg=null,D=null,Y=now.getFullYear(),M=now.getMonth()+1,last=0,charts={};
+let V='m',cfg=null,D=null,Y=now.getFullYear(),M=now.getMonth()+1,last=0,charts={};
 try{cfg=JSON.parse(localStorage.getItem('fin_cfg')||'null')}catch(e){}
 
 function showSetup(){
@@ -160,7 +172,7 @@ $('#prev').onclick=()=>step(-1);
 $('#next').onclick=()=>step(1);
 document.onkeydown=e=>{if(D&&e.target.tagName!=='INPUT'){if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1)}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&cfg&&D&&Date.now()-last>60000)load()});
-function step(d){M+=d;if(M<1){M=12;Y--}if(M>12){M=1;Y++}if(D)render()}
+function step(d){if(V==='a')Y+=d;else{M+=d;if(M<1){M=12;Y--}if(M>12){M=1;Y++}}if(D)render()}
 
 async function load(){
   $('#app').classList.add('busy');$('#err').textContent='';
@@ -186,14 +198,15 @@ const tip=()=>({callbacks:{label:x=>' '+(x.dataset.label||x.label)+': '+eur(x.pa
 function render(){
   Chart.defaults.font.family='"Hanken Grotesk",system-ui,sans-serif';
   Chart.defaults.color=css('--mut');
-  const R=D.registros,k=Y+'-'+pad(M),mes=R.filter(r=>r.f.startsWith(k)),
+  const R=D.registros,k=V==='a'?''+Y:Y+'-'+pad(M),mes=R.filter(r=>r.f.startsWith(k)),
     sum=(a,t)=>a.filter(r=>r.t===t).reduce((s,r)=>s+r.m,0),
     ing=sum(mes,'Ingreso'),gas=sum(mes,'Gasto');
 
-  $('#lbl').textContent=MES[M-1]+' '+Y;
-  $('#hl').textContent='Balance de '+MES[M-1];
+  $('#lbl').textContent=V==='a'?Y:MES[M-1]+' '+Y;
+  $('#hl').textContent='Balance de '+(V==='a'?Y:MES[M-1]);
   $('#bal').textContent=eur(ing-gas);
   $('#ing').textContent=eur(ing);$('#gas').textContent=eur(gas);
+  const sv=$('#sav');sv.textContent=ing?Math.round((ing-gas)/ing*100)+' %':'–';sv.style.color=ing&&gas>ing?'var(--out)':'var(--ink)';
   $('#pct').style.width=(ing?Math.min(100,gas/ing*100):gas?100:0)+'%';
   $('#ptx').textContent=ing?'Has gastado el '+Math.round(gas/ing*100)+' % de lo que has ingresado':'Sin ingresos registrados este mes';
 
@@ -247,7 +260,7 @@ function render(){
       <span class="t">${esc(r.s||r.c)}<small>${esc(det)}</small></span>
       <b class="${ing?'pos':''}">${ing?'+':'−'}${eur(r.m)}</b></li>`}).join('')
     :'<li class="empty">Sin movimientos este mes</li>';
-  extras();
+  extras();objetivos();anual();
 }
 
 const SUM=(a,t)=>a.filter(r=>r.t===t).reduce((s,r)=>s+r.m,0),
@@ -281,6 +294,37 @@ function cmpRender(){
     +(cats.length?'<li class="sub">Gastos por categoría</li>'+cats.map(n=>row(n,c1[n]||0,c2[n]||0,false)).join(''):'');
 }
 $('#cmp').onchange=cmpRender;
+
+function objetivos(){
+  const O=D.objetivos||[];
+  $('#obj').innerHTML=O.length?O.map(o=>{
+    const p=o.meta?Math.min(1,o.ah/o.meta):0,falta=o.meta-o.ah;let ex='Faltan '+eur(falta);
+    if(falta<=0)ex='¡Conseguido!';
+    else if(o.f){const d=new Date(o.f+'T12:00:00')-now,m=Math.max(1,Math.ceil(d/2629800000));
+      ex=d<0?'Plazo vencido, faltan '+eur(falta):'Quedan '+m+(m===1?' mes: ':' meses: ')+eur(falta/m)+' al mes'}
+    return `<li class="bud"><div class="r"><span class="t">${esc(o.n)}<small>${ex}</small></span><b>${eur(o.ah)} <span class="m">/ ${eur(o.meta)}</span></b></div><div class="track"><i style="width:${p*100}%;background:var(--ink)"></i></div></li>`}).join('')
+    :'<li class="empty">Crea objetivos en la pestaña Objetivos de tu hoja.</li>';
+}
+
+function anual(){
+  const mi=Array(12).fill(0),mg=Array(12).fill(0),cm={};
+  D.registros.filter(r=>r.f.startsWith(Y+'-')).forEach(r=>{const i=+r.f.slice(5,7)-1;
+    if(r.t==='Ingreso')mi[i]+=r.m;else{mg[i]+=r.m;(cm[r.c]=cm[r.c]||Array(12).fill(0))[i]+=r.m}});
+  const T=a=>a.reduce((x,y)=>x+y,0),act=mi.map((v,i)=>v||mg[i]?i:-1).filter(i=>i>=0),n=act.length||1,
+    last=Y===now.getFullYear()?now.getMonth():11,bal=mi.map((v,i)=>v-mg[i]),
+    pk=a=>act.reduce((b,i)=>a[i]>a[b]?i:b,act[0]),best=pk(bal),worst=pk(mg),
+    sp=a=>{const s=a.slice(0,last+1),m=Math.max(...s,1);
+      return `<svg width="64" height="22" viewBox="0 0 64 22"><polyline points="${s.map((v,i)=>(1+i/Math.max(last,1)*62).toFixed(1)+','+(21-v/m*20).toFixed(1)).join(' ')}" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`};
+  $('#ycat').innerHTML=Object.entries(cm).sort((a,b)=>T(b[1])-T(a[1])).map(([c,a],i)=>
+    `<li><i class="dot" style="background:${COL[i%COL.length]}"></i><span class="t">${esc(c)}<small>Media ${eur(T(a)/n)} al mes</small></span><span class="sp">${sp(a)}</span><b>${eur(T(a))}</b></li>`).join('')
+    ||'<li class="empty">Sin gastos este año</li>';
+  $('#ysum').innerHTML=act.length?[['Ingresos medios',eur(T(mi)/n)],['Gasto medio',eur(T(mg)/n)],
+    ['Mejor mes de ahorro',MES[best]+' ('+eur(bal[best])+')'],['Mes de más gasto',MES[worst]+' ('+eur(mg[worst])+')']]
+    .map(([a,b])=>`<li><span class="t">${a}</span><b>${b}</b></li>`).join(''):'<li class="empty">Sin datos este año</li>';
+}
+
+const setV=v=>{V=v;document.body.dataset.v=v;$('#vm').classList.toggle('on',v==='m');$('#va').classList.toggle('on',v==='a');if(D)render()};
+$('#vm').onclick=()=>setV('m');$('#va').onclick=()=>setV('a');
 
 
 let sx=0,sy=0;
