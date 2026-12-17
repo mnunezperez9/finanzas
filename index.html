@@ -784,7 +784,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}},
   del(k){try{localStorage.removeItem(k)}catch(_){}}};
-const VER='2.3';
+const VER='2.4';
 const NF=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'});
 const NF0=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:0,useGrouping:'always'});
 const NFC0=new Intl.NumberFormat('es-ES',{notation:'compact',maximumFractionDigits:1}),NFC={format:n=>NFC0.format(n).replace('-','−')};
@@ -873,7 +873,7 @@ const msg={err:''};
 /* ---------- datos ---------- */
 /* Gasto en negativo = devolución. Traspaso en positivo = sale de la cuenta; en negativo = entra */
 function mkRec(a){const t=a[2]==='Ingreso'||a[2]==='Traspaso'?a[2]:'Gasto',v=+a[5]||0,c=String(a[3]||'').trim()||'Sin categoría';
-  return{id:+a[0]||0,f:String(a[1]||'').slice(0,10),t,c,c0:c,s:String(a[4]??'').trim(),m:t==='Ingreso'?Math.abs(v):v,n:String(a[6]??'').trim()}}
+  return{id:+a[0]||0,f:String(a[1]||'').slice(0,10),t,c,c0:c,s:String(a[4]??'').trim(),m:t==='Ingreso'?Math.abs(v):v,n:String(a[6]??'').trim(),raw:a.slice(1,7)}}
 const netv=r=>r.t==='Ingreso'?r.m:r.t==='Gasto'?-r.m:0;
 const DEF={Gasto:['Comida','Transporte','Vivienda','Compras','Ocio','Salud','Otros'],Ingreso:['Nómina','Extra','Regalo','Otros'],Traspaso:['Cuenta ahorro','Efectivo','Inversión']};
 const CATK=new Map(Object.keys(CATS).map(k=>[norm(k),k]));
@@ -899,6 +899,8 @@ const recM=(y,m)=>D.byM.get(keyYM(y,m))||[];
 const recY=y=>{let o=[];for(let m=1;m<=12;m++){const a=D.byM.get(keyYM(y,m));if(a)o=o.concat(a)}return o};
 const recP=()=>st.V==='a'?recY(st.Y):recM(st.Y,st.M);
 const SUM=(a,t)=>a.reduce((s,r)=>r.t===t?s+r.m:s,0);
+/* te pasas del presupuesto solo si lo superas en algún céntimo (100,00 € de 100,00 € es llegar, no pasarse) */
+const pasa=(v,l)=>Math.round(v*100)>Math.round(l*100);
 const CG=a=>{const o={};for(const r of a)if(r.t==='Gasto')o[r.c]=(o[r.c]||0)+r.m;return o};
 const isCurM=(y,m)=>y===now.getFullYear()&&m===now.getMonth()+1;
 const curP=()=>st.V==='m'&&isCurM(st.Y,st.M);
@@ -920,20 +922,23 @@ const firstYM=()=>{let k='';for(const x of D.byM.keys())if(!k||x<k)k=x;return k|
 /* ---------- red ---------- */
 async function rd(r){let j;try{j=await r.json()}catch(_){throw new Error('El script no ha devuelto datos válidos')}if(!j.ok)throw new Error(j.error==='Token inválido'?'El token no es correcto':(j.error||'Error del script'));return j}
 const netErr=()=>new Error(navigator.onLine?'No se pudo conectar con tu hoja':'Sin conexión');
-async function api(a,d,c=cfg){let r;try{r=await fetch(c.url+'?accion='+a+'&token='+encodeURIComponent(c.token)+(d?'&d='+encodeURIComponent(JSON.stringify(d)):''))}catch(_){throw netErr()}return rd(r)}
+async function api(a,d,c=cfg,q=''){let r;try{r=await fetch(c.url+'?accion='+a+q+'&token='+encodeURIComponent(c.token)+(d?'&d='+encodeURIComponent(JSON.stringify(d)):''))}catch(_){throw netErr()}return rd(r)}
 async function post(d){let r;try{r=await fetch(cfg.url,{method:'POST',body:JSON.stringify(Object.assign({},d,{token:cfg.token}))})}catch(_){throw netErr()}return rd(r)}
 let loading=null;
-function load(){
+function load(fresh){
   if(!cfg)return Promise.resolve(false);if(loading)return loading;
   document.body.classList.add('ld');
-  loading=(async()=>{try{const[j,c]=await Promise.all([api('datos'),api('cuenta').catch(()=>null)]);if(!j.r&&!j.registros)throw new Error('El script no tiene la acción "datos". Publica una nueva versión.');
+  loading=(async()=>{try{const[j,c]=await Promise.all([api('datos',null,cfg,fresh?'&fresca=1':''),api('cuenta').catch(()=>null)]);if(!j.r&&!j.registros)throw new Error('El script no tiene la acción "datos". Publica una nueva versión.');
       if(c&&'cuenta' in c)j.cuenta=c.cuenta;else if(!c&&D&&D.acct!==undefined)j.cuenta=D.acct;
       LS.set('fin_d',{t:Date.now(),j});const w=animUntil-Date.now();if(w>0)await new Promise(r=>setTimeout(r,Math.min(w,1200)));const had=!!D;setData(j);last=Date.now();msg.err='';drawMsg();render(!had);return true}
     catch(x){msg.err=x.message;drawMsg();if(!D)noData();return false}
     finally{document.body.classList.remove('ld');loading=null;updFoot()}})();
   return loading;
 }
-const refresh=()=>load().then(ok=>{if(ok)toast('Datos actualizados')});
+const refresh=()=>load(true).then(ok=>{if(ok)toast('Datos actualizados')});
+/* la fila cambió en la hoja (otro dispositivo, un atajo u ordenarla a mano): no se toca nada y se traen los datos al día */
+const CHG='Ese movimiento ha cambiado en la hoja. Ya tienes los datos al día: ábrelo otra vez';
+const isChg=x=>/registro ha cambiado/i.test(x&&x.message||'');
 
 /* ---------- utilidades de interfaz ---------- */
 /* cifras que ruedan dígito a dígito, como en Wallet. El texto real sigue en la página (se lee, se copia y se oculta igual) */
@@ -1015,7 +1020,7 @@ function heroH(a,ing,gas){
   if(m){const p=new Date(st.Y,st.M-2,1),pg=SUM(recM(p.getFullYear(),p.getMonth()+1).filter(r=>!cur||dayN(r)<=now.getDate()),'Gasto');
     if(pg>0&&gas>0){const d=Math.round((gas-pg)/pg*100),v=cur?'Gastas':'Gastaste',k=cur?' a estas alturas':'';if(d)cmp=d>=1000?`${v} mucho más que en ${MES[p.getMonth()]}${k}`:`${v} un ${Math.abs(d)} % ${d>0?'más':'menos'} que en ${MES[p.getMonth()]}${k}`}}
   const f=cur?fcast():null,dd=f&&f.base>0?(f.libre>=0?'Puedes gastar <b class="num money" id="kday"></b> al día':ing?'Has gastado <b class="num money" id="kday"></b> más de lo que has ingresado':'Llevas <b class="num money" id="kday"></b> más de lo que sueles ingresar'):'';
-  const c=CG(a),over=m?Object.entries(D.bud).filter(([n,l])=>+l>0&&(c[n]||0)>+l).map(([n])=>n):[];
+  const c=CG(a),over=m?Object.entries(D.bud).filter(([n,l])=>+l>0&&pasa(c[n]||0,+l)).map(([n])=>n):[];
   return `<section class="hero">
   <div class="h-top"><div><p class="h-lbl">Resultado de ${m?MES[st.M-1]:st.Y}</p><p class="big num money" id="bal" data-act="priv" title="Toca para ocultar o mostrar los importes"></p></div>
   <div class="ring" title="Tasa de ahorro"${ing>0?'':' hidden'}><svg viewBox="0 0 36 36" aria-hidden="true"><circle class="r0" cx="18" cy="18" r="15.5"/><circle class="rv" id="rg" cx="18" cy="18" r="15.5" pathLength="100"/></svg><strong id="sav" class="money"></strong><em>Ahorro</em></div></div>
@@ -1053,7 +1058,7 @@ function insH(){
   const y=st.Y,m=st.M,mes=recM(y,m),cur=curP(),nd=dim(y,m),d=cur?now.getDate():nd,HS=hist3(y,m),c=CG(mes),
     mtd=HS.map(h=>CG(h.r.filter(r=>dayN(r)<=Math.min(d,h.n)))),full=HS.map(h=>CG(h.r)),
     av=(a,n)=>a.length?a.reduce((s,o)=>s+(o[n]||0),0)/a.length:0,pend=pendSubs(y,m),k=cur?' a estas alturas':'',W=[],T=[],O=[];
-  if(cur)for(const[n,l0]of Object.entries(D.bud)){const l=+l0,v=c[n]||0;if(!(l>0)||v>l)continue;const am=av(mtd,n),
+  if(cur)for(const[n,l0]of Object.entries(D.bud)){const l=+l0,v=c[n]||0;if(!(l>0)||pasa(v,l))continue;const am=av(mtd,n),
     p=n==='Suscripciones'?v+pend.reduce((a,s)=>a+s.importe,0):HS.length?v+(av(full,n)-am)*Math.min(1.5,Math.max(.5,am>0?v/am:1)):v+v/elapsed(y,m,d)*(nd-d);
     if(p-l>=5)W.push(['i:alert',v>0||!HS.length||n==='Suscripciones'?`A este ritmo superarás <b>${esc(n)}</b> en ${$m(p-l)}`:`Sueles pasarte en <b>${esc(n)}</b>: de media gastas ${$m(av(full,n))} al mes y tu límite es de ${$m(l)}`])}
   const dp=dupList(mes);if(dp.length){const x=dp[0][0];W.push(['i:copy',dp.length===1?`¿Repetido? <b>${esc(x.s||x.c)}</b>, ${$m(x.m)} el ${fmtD(x.f)}, aparece dos veces`:`<b>${dp.length} posibles movimientos repetidos</b> este mes`,'dups'])}
@@ -1180,14 +1185,14 @@ function vPlanes(){const y=st.Y,m=st.V==='a'?(y===now.getFullYear()?now.getMonth
    ámbar si la barra la pasa, rojo si pasas el límite. Suscripciones no lleva rayita (se cobran en días fijos):
    va en ámbar solo si con los cargos que faltan este mes te pasarás. En los meses cerrados, ámbar desde el 80 %. */
 function pbarH(v,l,y,m,n,sty){const p=v/l,fx=n==='Suscripciones',cur=isCurM(y,m),tk=cur&&!fx,el=tk?Math.min(1,now.getDate()/dim(y,m)):1,
-  w=fx?cur&&v+pendSubs(y,m).reduce((a,s)=>a+s.importe,0)>l+.005:tk?p>el+.02:p>=.8,col=p>1?'var(--out)':w?'var(--warn)':'var(--in)';
+  w=fx?cur&&v+pendSubs(y,m).reduce((a,s)=>a+s.importe,0)>l+.005:tk?p>el+.02:p>=.8,col=pasa(v,l)?'var(--out)':w?'var(--warn)':'var(--in)';
   return `<span class="pbar"${sty?` style="${sty}"`:''}><i style="width:${Math.max(0,Math.min(100,p*100)).toFixed(1)}%;background:${col}"></i>${tk?`<em class="ptick" style="left:${(el*100).toFixed(1)}%" aria-hidden="true"></em>`:''}</span>`}
 function budCard(y,m){
   const B=Object.entries(D.bud).map(([n,l])=>[n,+l]).filter(([,l])=>l>0),c=CG(recM(y,m)),cur=isCurM(y,m),left=cur?dim(y,m)-now.getDate()+1:0,v3=D.ver>=3;
   if(!B.length)return `<section class="card c7"><div class="ch"><h2>Presupuestos</h2><span class="aux">${cap(MES[m-1])}</span></div>${v3?emptyH('🎯','Sin presupuestos','Pon un límite al mes a las categorías que quieras vigilar y verás aquí cuánto te queda.','<button class="btn btn-p" data-act="budadd"><span>Añadir presupuesto</span></button>'):emptyH('🎯','Sin presupuestos','Escribe un límite mensual por categoría en la pestaña Presupuestos de tu hoja.')}</section>`;
   const tl=B.reduce((s,[,l])=>s+l,0),tv=B.reduce((s,[n])=>s+(c[n]||0),0);
   return `<section class="card c7"><div class="ch"><h2>Presupuestos</h2><span class="aux">${cap(MES[m-1])} · ${$m0(tv)} de ${$m0(tl)}</span></div><div class="list">${B.map(([n,l])=>({n,l,v:c[n]||0})).sort((a,b)=>b.v/b.l-a.v/a.l).map(({n,l,v})=>{const p=v/l,rest=l-v;
-    return `<button class="row tap bud" data-act="cat" data-c="${esc(n)}">${tile(n)}<span class="rt"><b>${esc(n)}</b><small class="wrap${p>1?' neg':''}">${p>1?'Te has pasado '+$m(v-l):'Quedan '+$m(rest)+(cur&&left>1&&rest>0&&n!=='Suscripciones'?' · '+$m(rest/left)+'/día':'')}</small></span><span class="amt2"><b class="num money">${eur(v)}</b><small class="money">de ${eur0(l)}</small></span>${pbarH(v,l,y,m,n)}</button>`}).join('')}${v3?addRow('budadd','Añadir presupuesto'):''}</div></section>`;
+    return `<button class="row tap bud" data-act="cat" data-c="${esc(n)}">${tile(n)}<span class="rt"><b>${esc(n)}</b><small class="wrap${pasa(v,l)?' neg':''}">${pasa(v,l)?'Te has pasado '+$m(v-l):'Quedan '+$m(rest)+(cur&&left>1&&rest>0&&n!=='Suscripciones'?' · '+$m(rest/left)+'/día':'')}</small></span><span class="amt2"><b class="num money">${eur(v)}</b><small class="money">de ${eur0(l)}</small></span>${pbarH(v,l,y,m,n)}</button>`}).join('')}${v3?addRow('budadd','Añadir presupuesto'):''}</div></section>`;
 }
 function subCard(){
   const A=D.subs.filter(s=>s.estado==='Activa').map(s=>Object.assign({},s,{nx:nextCharge(s)})).sort((a,b)=>a.nx-b.nx),B=D.subs.filter(s=>s.estado!=='Activa'),tot=A.reduce((s,x)=>s+x.importe,0);
@@ -1456,18 +1461,19 @@ async function saveMov(){
       try{const a=document.activeElement;if(a&&a.matches('input,textarea'))a.blur()}catch(_){}
       setTimeout(()=>{const e=$('#fwarn');if(e&&!e.hidden)try{e.scrollIntoView({block:'center',behavior:RM()?'auto':'smooth'})}catch(_){}},60);return}}
   const b=$('#fsave'),d={fila:r?r.id:0,tipo:t,monto:String(mm),categoria:c,subcategoria:t==='Traspaso'&&!(r&&r.t==='Traspaso')?'':$('#fs').value.trim(),fecha:f,notas:$('#fn').value.trim()};
-  if(r){d.chkf=r.f;d.chkm=r.m}
+  if(r){d.chkf=r.f;d.chkm=r.m;if(D.ver>=4&&r.raw)d.chk=r.raw}
   busy(b,1);
   try{const j=await api('guardar',d);closeSheet();const k=normc(c),cd=D.cmap.get(k)||c;if(!D.cmap.has(k))D.cmap.set(k,c);
-    const nid=-Date.now();if(r){Object.assign(r,{t,m:mm,c:cd,c0:c,s:d.subcategoria,n:d.notas,f});delete r._q}else D.R.push({id:nid,f,t,c:cd,c0:c,s:d.subcategoria,m:mm,n:d.notas,tmp:1});
+    const nid=-Date.now();if(r){Object.assign(r,{t,m:mm,c:cd,c0:c,s:d.subcategoria,n:d.notas,f});if(j.chk)r.raw=j.chk;else delete r.raw;delete r._q}else D.R.push({id:nid,f,t,c:cd,c0:c,s:d.subcategoria,m:mm,n:d.notas,tmp:1});
     reindex();render(false);if(!r)rowIn(nid);toast(clean(j.mensaje)||'Guardado');load()}
-  catch(x){toast(x.message)}finally{busy(b,0)}
+  catch(x){if(isChg(x)){closeSheet();toast(CHG);load(true)}else toast(x.message)}finally{busy(b,0)}
 }
 async function delMov(){const r=fm&&fm.r;if(!r)return;const b=$('#fdel');busy(b,1);
-  try{await api('borrar',{fila:r.id,chkf:r.f,chkm:r.m});closeSheet({plain:1});await rowOut(r.id);D.R=D.R.filter(x=>x!==r);reindex();render(false);
-    toast('Movimiento eliminado',{label:'Deshacer',fn:async()=>{try{await api('guardar',{fila:0,tipo:r.t,monto:String(r.m),categoria:r.c0||r.c,subcategoria:r.s,fecha:r.f,notas:r.n});const nid=-Date.now();D.R.push(Object.assign({},r,{id:nid,tmp:1}));reindex();render(false);rowIn(nid);toast('Movimiento restaurado');load()}catch(x){toast(x.message)}}});
+  try{const j=await api('borrar',Object.assign({fila:r.id,chkf:r.f,chkm:r.m},D.ver>=4&&r.raw?{chk:r.raw}:{}));closeSheet({plain:1});await rowOut(r.id);D.R=D.R.filter(x=>x!==r);reindex();render(false);
+    const bo=D.ver>=4&&j.borrada?j.borrada:null;
+    toast('Movimiento eliminado',{label:'Deshacer',fn:async()=>{try{if(bo)await api('restaurar',bo);else await api('guardar',{fila:0,tipo:r.t,monto:String(r.m),categoria:r.c0||r.c,subcategoria:r.s,fecha:r.f,notas:r.n});const nid=-Date.now();D.R.push(Object.assign({},r,{id:nid,tmp:1}));reindex();render(false);rowIn(nid);toast('Movimiento restaurado');load()}catch(x){toast(x.message)}}});
     load()}
-  catch(x){toast(x.message)}finally{busy(b,0)}}
+  catch(x){if(isChg(x)){closeSheet({plain:1});toast(CHG);load(true)}else toast(x.message)}finally{busy(b,0)}}
 
 /* altas y bajas animadas en las listas */
 function rowIn(id){if(RM())return;const e=$(`#v-${st.tab} .row[data-id="${id}"]`);if(e){e.classList.add('rowin');animUntil=Math.max(animUntil,Date.now()+750)}}
@@ -1481,7 +1487,7 @@ function openCat(c){
   else for(let i=0;i<12;i++)ser.push({l:MC[i][0].toUpperCase(),v:CG(recM(st.Y,i+1))[c]||0,on:false});
   const prev=(m?ser.slice(0,5):ser).filter(x=>x.v>0),avg=prev.length?prev.reduce((s,x)=>s+x.v,0)/prev.length:0,mx=Math.max(...ser.map(x=>x.v),1),lim=+D.bud[c]||0,p=all>0?Math.round(tot/all*100):0;bs={c};
   let bud='';if(lim&&m){const q=tot/lim,cur=curP(),left=cur?dim(st.Y,st.M)-now.getDate()+1:0,rest=lim-tot;
-    bud=`<div class="row bud nt" style="margin-top:6px"><span class="rt"><b>Presupuesto</b><small class="${q>1?'neg':''}">${q>1?'Te has pasado '+$m(tot-lim):'Quedan '+$m(rest)+(cur&&left>1&&rest>0&&c!=='Suscripciones'?' · '+$m(rest/left)+'/día':'')}</small></span><span class="amt2"><b class="num money">${eur(tot)}</b><small class="money">de ${eur0(lim)}</small></span>${pbarH(tot,lim,st.Y,st.M,c,'margin-left:0')}</div>`}
+    bud=`<div class="row bud nt" style="margin-top:6px"><span class="rt"><b>Presupuesto</b><small class="${pasa(tot,lim)?'neg':''}">${pasa(tot,lim)?'Te has pasado '+$m(tot-lim):'Quedan '+$m(rest)+(cur&&left>1&&rest>0&&c!=='Suscripciones'?' · '+$m(rest/left)+'/día':'')}</small></span><span class="amt2"><b class="num money">${eur(tot)}</b><small class="money">de ${eur0(lim)}</small></span>${pbarH(tot,lim,st.Y,st.M,c,'margin-left:0')}</div>`}
   sheet(`${shH(esc(c),m?cap(MES[st.M-1])+' de '+st.Y:'Año '+st.Y,tile(c,undefined,'lg'))}
   <div class="stats s3" style="margin:0 0 4px"><div><span>${m?'Este mes':'Este año'}</span><b class="num money">${eur(tot)}</b></div><div><span>Media</span><b class="num money">${avg?eur0(avg):'—'}</b><small>${m?'5 meses anteriores':'al mes'}</small></div><div><span>Del gasto</span><b class="num">${p} %</b></div></div>
   <div class="mbw" style="--c:${col}">${ser.map(x=>`<div class="mbc${x.on?' on':''}">${x.on&&x.v?`<b class="money">${eur0(x.v)}</b>`:''}<i style="height:${Math.max(3,x.v/mx*84).toFixed(0)}px"></i><span>${x.l}</span></div>`).join('')}</div>${bud}
@@ -1580,7 +1586,9 @@ const isAP=r=>/^Apple Pay: /.test(r.n),isAuto=r=>r.n==='Suscripción automática
 function dupList(a){const g=new Map(),ok=LS.get('fin_dup_ok',{}),o=[];
   for(const r of a)if(r.t==='Gasto'&&r.m>0&&!r.tmp){const k=r.f+'|'+r.m.toFixed(2);let x=g.get(k);if(!x)g.set(k,x=[]);x.push(r)}
   for(const x of g.values())for(let i=0;i<x.length;i++)for(let j=i+1;j<x.length;j++){const p=x[i],q=x[j];
-    if(isAuto(p)||isAuto(q)||(isAP(p)&&isAP(q))||(!isAP(p)&&!isAP(q)&&norm(p.c)!==norm(q.c)))continue;
+    if(isAuto(p)&&isAuto(q))continue;
+    if(isAuto(p)||isAuto(q)){const s=isAuto(p)?p:q,o2=isAuto(p)?q:p;if(norm(o2.c).trim()!=='suscripciones'&&!(s.s&&norm(o2.s+' '+o2.n).includes(norm(s.s))))continue}
+    else if((isAP(p)&&isAP(q))||(!isAP(p)&&!isAP(q)&&norm(p.c)!==norm(q.c)))continue;
     const k=p.f+'|'+p.m.toFixed(2)+'|'+[p,q].map(r=>[norm(r.c0||r.c),norm(r.s),norm(r.n)].join('~')).sort().join('^');if(!ok[k])o.push([p,q,k])}
   return o}
 function openDups(){const L=dupList(recM(st.Y,st.M));if(!L.length){closeSheet({plain:1});return}
