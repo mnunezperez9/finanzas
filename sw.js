@@ -1,7 +1,7 @@
-/* Finanzas: abre sin conexión y trae siempre la última versión cuando hay red */
-const C = 'finanzas-v2';
+/* Finanzas: abre siempre la última versión. Si la red tarda, falla o no hay, abre la guardada y la nueva queda lista para la próxima vez */
+const C = 'finanzas-v3', ESPERA = 2500, INICIO = './index.html';
 self.addEventListener('install', e => {
-  e.waitUntil(caches.open(C).then(c => c.addAll(['./', './index.html', './icon.png']).catch(() => {})));
+  e.waitUntil(caches.open(C).then(c => c.addAll([INICIO, './icon.png'].map(u => new Request(u, { cache: 'reload' }))).catch(() => {})));
   self.skipWaiting();
 });
 self.addEventListener('activate', e => {
@@ -12,11 +12,14 @@ self.addEventListener('fetch', e => {
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
   if (u.origin === location.origin) {
-    const req = r.mode === 'navigate' ? new Request(r.url, { cache: 'no-cache' }) : r;
-    e.respondWith(fetch(req).then(res => {
-      if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r.mode === 'navigate' ? './index.html' : r, cp)); }
-      return res;
-    }).catch(() => caches.match(r, { ignoreSearch: true }).then(m => m || caches.match('./index.html'))));
+    const nav = r.mode === 'navigate', clave = nav ? INICIO : r, red = fetch(nav ? new Request(r.url, { cache: 'no-cache' }) : r),
+      copia = () => caches.match(clave, { ignoreSearch: true });
+    e.waitUntil(red.then(res => { if (!res.ok) return; const cp = res.clone(); return caches.open(C).then(c => c.put(clave, cp)); }).catch(() => {}));
+    e.respondWith(new Promise((bien, mal) => {
+      const t = setTimeout(() => copia().then(m => { if (m) bien(m); }), ESPERA);
+      red.then(res => { clearTimeout(t); if (res.ok) bien(res); else copia().then(m => bien(m || res)); },
+        x => { clearTimeout(t); copia().then(m => { if (m) bien(m); else mal(x); }); });
+    }));
     return;
   }
   if (u.hostname === 'fonts.googleapis.com' || u.hostname === 'fonts.gstatic.com') {
