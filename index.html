@@ -243,7 +243,8 @@ mark{background:color-mix(in srgb,var(--warn) 30%,transparent);color:inherit;bor
 .dwrap{display:flex;flex-direction:column;align-items:stretch}
 .dwrap>.list{min-width:0}
 .donut{position:relative;width:184px;height:184px;margin:2px auto 12px;cursor:pointer}
-.donut .spin{transform-origin:92px 92px;animation:dspin 1s cubic-bezier(.2,.8,.2,1) both}
+/* gira el dibujo entero: animar solo lo de dentro hacía que Chrome, a veces, lo dejara sin pintar */
+.donut>svg{animation:dspin 1s cubic-bezier(.2,.8,.2,1) backwards}
 @keyframes dspin{from{opacity:0;transform:rotate(-70deg) scale(.88)}}
 .dseg{transition:opacity .25s,stroke-width .25s}
 .donut.sel .dseg{opacity:.2}.donut.sel .dseg.on{opacity:1;stroke-width:28px}
@@ -311,8 +312,8 @@ mark{background:color-mix(in srgb,var(--warn) 30%,transparent);color:inherit;bor
 @container (max-width:20em){.pct{display:none}.row .rt b,.row .rt small{white-space:normal;overflow-wrap:anywhere}.wg .hw-1{white-space:normal}}
 
 
-/* comparar */
-.sel{min-height:40px;padding:0 30px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;-webkit-appearance:none;appearance:none;font-size:calc(var(--u)*14/17);font-weight:600;text-transform:capitalize}
+/* comparar (solo el desplegable: la fila y la tarta elegidas también llevan la clase «sel») */
+select.sel{min-height:40px;padding:0 30px 0 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface-2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23888' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 10px center;-webkit-appearance:none;appearance:none;font-size:calc(var(--u)*14/17);font-weight:600;text-transform:capitalize}
 .amt2 .dl{font-weight:600;font-size:calc(var(--u)*13/17)}
 .note{font-size:calc(var(--u)*12.5/17);color:var(--mut);margin:-2px 0 6px}
 
@@ -340,7 +341,7 @@ mark{background:color-mix(in srgb,var(--warn) 30%,transparent);color:inherit;bor
 .inp:focus{border-color:color-mix(in srgb,var(--accent) 55%,var(--line));background:var(--surface)}
 input:focus-visible,select:focus-visible{outline:none}
 .search:focus-within{border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
-.sel:focus-visible{border-color:var(--accent)}
+select.sel:focus-visible{border-color:var(--accent)}
 .inp::placeholder{color:var(--mut);opacity:.75}
 .inp.bad,.amtw.bad{animation:shake .4s}
 @keyframes shake{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
@@ -383,6 +384,8 @@ label.srow{cursor:pointer}
 /* ---------- hojas ---------- */
 .sh{position:fixed;inset:0;z-index:60;visibility:hidden;transition:visibility 0s .5s}
 .sh.open{visibility:visible;transition:none}
+/* dicho también en lo de dentro: Chrome a veces guardaba el «oculta» de la ficha cerrada y la siguiente salía en blanco */
+.sh.open #shc,.sh.open #grab,.sh.open .scrim{visibility:visible}
 .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .35s}
 .sh.open .scrim{opacity:1}
 .panel{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - var(--sat) - 26px);overflow-y:auto;overscroll-behavior:contain;background:var(--sheet);border-radius:28px 28px 0 0;padding:6px 20px calc(var(--sab) + 22px);transform:translateY(105%);transition:transform var(--spd) var(--sp);box-shadow:0 -10px 40px -20px rgba(0,0,0,.35)}
@@ -517,7 +520,7 @@ body.priv .chart,body.priv .pace,body.priv .mbw,body.priv .donut .dc,body.priv .
 .wbtn{margin-top:28px;align-self:flex-start;background:#fff;color:#111;border-radius:999px;padding:13px 24px;font-weight:700}
 
 /* sin animaciones de entrada al refrescar datos */
-.noanim .bar,.noanim .draw,.noanim .share i,.noanim .pbar i,.noanim .hbar i,.noanim .donut .spin,.noanim .fadein,.noanim .mbc i{animation:none!important}
+.noanim .bar,.noanim .draw,.noanim .share i,.noanim .pbar i,.noanim .hbar i,.noanim .donut>svg,.noanim .fadein,.noanim .mbc i{animation:none!important}
 .noanim .draw{stroke-dashoffset:0}
 .noanim .ring .rv{transition:none}
 
@@ -631,8 +634,6 @@ x-dg::after{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;posi
 .it-alert{--c:var(--warn)}.it-copy{--c:#4f6df5}.it-up{--c:var(--out)}.it-down,.it-leaf{--c:var(--in)}.it-receipt{--c:#8862e8}.it-cal{--c:#1f97b0}
 /* gastos compartidos: lo que te deben y lo que te devuelven */
 .it-users{--c:var(--accent)}.it-ret{--c:var(--in)}
-.row.devon{background:color-mix(in srgb,var(--accent) 11%,transparent)}.row.devon::before,.row.devon+.row::before{opacity:0}.row.devon>svg{color:var(--accent);opacity:1;margin-left:0}
-.row.sel{text-transform:none}
 #fcompi{margin:0 0 14px;align-items:flex-start}#fcompi svg{flex:none;margin-top:1px}
 
 /* formulario: cabecera de iOS 26 (cerrar · título · guardar) */
@@ -844,12 +845,11 @@ button.wgc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .cbc{flex:1;min-width:0}
 .cpart{margin-bottom:8px}
 .cpart .inp{background:var(--surface)}
-#fcompi.cmeta{flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 6px}
-#fcompi .cl{font-size:calc(var(--u)*13.5/17);color:var(--ink-2);line-height:1.35}
-#fcompi .cl b{font-weight:650;color:var(--ink)}
-#fcompi .cl.acc,#fcompi .cl.acc b{color:var(--accent)}
+#fcompi.cmeta,#ppi.cmeta{flex-direction:column;align-items:flex-start;gap:4px;margin:0 0 6px}
+#fcompi .cl,#ppi .cl{font-size:calc(var(--u)*13.5/17);color:var(--ink-2);line-height:1.35}
+#fcompi .cl b,#ppi .cl b{font-weight:650;color:var(--ink)}
+#fcompi .cl.acc,#fcompi .cl.acc b,#ppi .cl.acc,#ppi .cl.acc b{color:var(--accent)}
 .cdevs{margin-top:6px;border-top:1px solid var(--line)}
-.cdevs .row{padding-left:0;padding-right:0}
 /* gráfica sin datos: el hueco justo, sin leyenda */
 .chart:has(.empty){height:auto!important}.chart:has(.empty)+.legend{display:none}.chart .ei svg{width:28px;height:28px}
 
@@ -927,7 +927,7 @@ button.wgc:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 <script>
 'use strict';
 /* =========================================================
-   Finanzas 3.1 · panel para la hoja de Google
+   Finanzas 3.2 · panel para la hoja de Google
    Acciones del script: datos, cuenta, saldo, estado, guardar, borrar, restaurar,
    compartir, presupuesto y objetivo (GET) y alta_suscripcion, baja_suscripcion, aportar (POST).
    Script v3: devoluciones (gasto en negativo) y traspasos. v5: gastos compartidos y «Me devuelven».
@@ -940,7 +940,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}},
   del(k){try{localStorage.removeItem(k)}catch(_){}}};
-const VER='3.1';
+const VER='3.2';
 const NF=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'});
 const NF0=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:0,useGrouping:'always'});
 const NFC0=new Intl.NumberFormat('es-ES',{notation:'compact',maximumFractionDigits:1}),NFC={format:n=>NFC0.format(n).replace('-','−')};
@@ -1570,7 +1570,7 @@ function subCard(){
   return `<section class="card c5">${head}${A.length?`<div class="stats s3" style="margin:0 0 6px"><div><span>Al mes</span><b class="num money">${eur(tot)}</b></div><div><span>Al año</span><b class="num money">${eur0(tot*12)}</b></div><div><span>Activas</span><b class="num">${A.length}</b></div></div>`:''}<div class="list">${A.map(s=>`<button class="row tap" data-act="sub" data-n="${esc(s.nombre)}">${tile(s.nombre,se(s.nombre))}<span class="rt"><b>${esc(s.nombre)}</b><small>${s.nx.toLocaleDateString('es-ES',{day:'numeric',month:'short'})} · ${relD(s.nx)}</small></span><span class="amt num money">${eur(s.importe)}</span></button>`).join('')}${B.length?`<button class="row tap" data-act="subsoff"><i class="tile" style="--c:var(--mut)">${ic('pause',20,2)}</i><span class="rt"><b>Dadas de baja</b><small>${B.length} ${B.length===1?'suscripción':'suscripciones'}</small></span>${ic('chevR',16,2)}</button>`:''}</div></section>`;
 }
 function gRing(p,s=44,sw=4,lg){const r=(s-sw)/2,C=2*Math.PI*r,q=Math.max(0,Math.min(1,p));return `<span class="gring${lg?' lg':''}" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" aria-hidden="true"><circle class="g0" cx="${s/2}" cy="${s/2}" r="${r}" stroke-width="${sw}"/><circle class="gv" cx="${s/2}" cy="${s/2}" r="${r}" stroke-width="${sw}" stroke-dasharray="${(q*C).toFixed(2)} ${C.toFixed(2)}"${q>=1?' style="stroke:var(--ok)"':''}${q<=0?' opacity="0"':''}/></svg><b class="num">${Math.round(q*100)}%</b></span>`}
-function goalTxt(o){const f=o.meta-o.ah;if(f<=0)return'¡Conseguido!';if(o.f){const d=pdt(o.f)-now;if(d<0)return'Plazo vencido · faltan '+$m0(f);const n=Math.max(1,Math.ceil(d/2629800000));return'Faltan '+$m0(f)+' · '+$m0(f/n)+' al mes hasta '+pdt(o.f).toLocaleDateString('es-ES',{month:'short',year:'numeric'})}return'Faltan '+$m0(f)}
+function goalTxt(o){const f=o.meta-o.ah;if(f<=0)return'¡Conseguido!';if(o.f){const d=pdt(o.f)-today0();if(d<0)return'Plazo vencido · faltan '+$m0(f);const n=Math.max(1,Math.ceil(d/2629800000));return'Faltan '+$m0(f)+' · '+$m0(f/n)+' al mes hasta '+pdt(o.f).toLocaleDateString('es-ES',{month:'short',year:'numeric'})}return'Faltan '+$m0(f)}
 function goalCard(){
   const G=D.goals,tot=G.reduce((s,o)=>s+o.ah,0),v3=D.ver>=3;
   const head=`<div class="ch"><h2>Objetivos de ahorro</h2>${G.length?`<span class="aux">${$m0(tot)} ahorrados</span>`:''}</div>`;
@@ -1628,7 +1628,7 @@ function ySumCard(){
   return `<section class="card c5"><div class="ch"><h2>Resumen del año</h2><span class="aux">${n} ${n===1?'mes':'meses'} con datos</span></div><div class="stats" style="margin-top:0">
   <div><span>Ingresos al mes</span><b class="num money">${eur0(ti/n)}</b><small>de media</small></div><div><span>Gasto al mes</span><b class="num money">${eur0(tg/n)}</b><small>de media</small></div>
   <div><span>Mejor mes</span><b>${cap(MES[best])}</b><small class="money">${bal[best]>=0?'Ahorraste '+eur0(bal[best]):'Resultado '+eur0(bal[best])}</small></div><div><span>Mes más caro</span><b>${cap(MES[worst])}</b><small class="money">${eur0(mg[worst])} de gasto</small></div>
-  <div><span>Tasa de ahorro</span><b class="num">${ti?Math.round((ti-tg)/ti*100)+' %':'–'}</b><small>del año</small></div><div><span>Movimientos</span><b class="num">${recY(y).length}</b><small>registrados</small></div></div></section>`;
+  <div><span>Tasa de ahorro</span><b class="num">${ti?Math.round((ti-tg)/ti*100)+' %':'–'}</b><small>del año</small></div><div><span>Movimientos</span><b class="num">${recY(y).filter(vis).length}</b><small>registrados</small></div></div></section>`;
 }
 
 /* ---------- gráficas (SVG propio, sin librerías) ---------- */
@@ -1714,7 +1714,7 @@ function dockMode(on){const sh=$('#sh'),pn=$('#panel'),b=document.body,op=sh.cla
   if(op){dkSet(on);b.classList.toggle('lockscroll',!on);$('#app').inert=!on}if(!on)selRow(null)}
 let dockId=null;
 function selRow(id){dockId=id;$$('.row.sel').forEach(e=>{e.classList.remove('sel');e.removeAttribute('aria-current')});
-  if(id!=null)$$(`#mvl [data-act=mov][data-id="${id}"]`).forEach(e=>{e.classList.add('sel');e.setAttribute('aria-current','true')})}
+  if(id!=null)$$(`#mvl .row[data-id="${id}"]`).forEach(e=>{e.classList.add('sel');e.setAttribute('aria-current','true')})}
 function sheet(html,o){const sh=$('#sh'),pn=$('#panel'),was=sh.classList.contains('open')&&!closing,dk=!!(o&&o.dock)&&st.tab==='movs'&&innerWidth>=1200;
   if(sh.classList.contains('dock')!==dk){if(was)dockMode(dk);else noTr(pn,()=>sh.classList.toggle('dock',dk))}
   $('#shc').innerHTML=html;pn.scrollTop=0;
@@ -1792,14 +1792,15 @@ function openMov(r){
    <div class="chips sugs" id="ssug" role="group" aria-label="Detalles que más usas" hidden></div>
    <div class="fld"><span>Fecha</span><div class="drow"><button type="button" class="chip" data-dd="0">Hoy</button><button type="button" class="chip" data-dd="1">Ayer</button><input class="inp" id="ff" type="date" value="${r?r.f:iso(now)}" aria-label="Fecha"></div></div>
    <div class="sgrp">${v3||fm.neg?'<label class="srow" id="frefw"><span>Es una devolución<br><small class="mut">Te devuelven dinero: resta de lo gastado</small></span><input type="checkbox" switch role="switch" class="sw" data-act="fref" aria-label="Es una devolución"></label>':''}
-   ${D.ver>=5?`<label class="srow" id="fcompw"><span>Gasto compartido<br><small class="mut">Pagaste por otros: solo cuenta tu parte</small></span><input type="checkbox" switch role="switch" class="sw" data-act="fcomp" aria-label="Gasto compartido"${sh?' checked':''}></label>`:''}</div>
-   ${D.ver>=5?`<div id="fcompb" class="cbox" hidden><div class="cbr"><span id="fcring" class="cring" hidden></span><div class="cbc"><label class="fld cpart"><span>Tu parte</span><input class="inp num" id="fp" inputmode="decimal" placeholder="0,00" value="${sh?ed(r.m):''}" aria-label="Tu parte en euros" enterkeyhint="done"></label><p class="meta" id="fcompi"></p></div></div>${sh&&sh.devs.length?`<div class="list cdevs" id="fcdevs">${[...sh.devs].sort(byNew).map(d=>`<div class="row"><i class="tile" style="--c:var(--in)">${ic('ret',20,2.1)}</i><span class="rt"><b>${esc(d.n||'Me devuelven')}</b><small>${esc(cap(fmtD(d.f,{weekday:'long',day:'numeric',month:'short'})))}</small></span><span class="amt num money trs">+${eur(-d.m)}</span></div>`).join('')}</div>`:'<div id="fcdevs" hidden></div>'}</div>`:''}
+   ${D.ver>=5?`<label class="srow" id="fcompw"><span>Gasto compartido<br><small class="mut">Pagaste por otros: solo cuenta tu parte</small></span><input type="checkbox" switch role="switch" class="sw" data-act="fcomp" aria-label="Gasto compartido"${sh?' checked':''}></label>`:''}
+   ${r&&D.ver>=5&&r.t==='Ingreso'?`<button type="button" class="srow" id="fbizw" data-act="bizde" hidden><span>Asociar a un gasto<br><small class="mut">Si te devolvían dinero, no cuenta como ingreso</small></span>${ic('chevR',17,2)}</button>`:''}</div>
+   ${D.ver>=5?`<div id="fcompb" class="cbox" hidden><div class="cbr"><span id="fcring" class="cring" hidden></span><div class="cbc"><label class="fld cpart"><span>Tu parte</span><input class="inp num" id="fp" inputmode="decimal" placeholder="0,00" value="${sh?ed(r.m):''}" aria-label="Tu parte en euros" enterkeyhint="done"></label><p class="meta" id="fcompi"></p></div></div>${sh&&sh.devs.length?`<div class="list cdevs" id="fcdevs">${[...sh.devs].sort(byNew).map(d=>`<div class="row"><i class="tile" style="--c:var(--in)">${ic('ret',20,2.1)}</i><span class="rt"><b>${esc(d.n||'Me devuelven')}</b><small>${esc(cap(fmtD(d.f,{weekday:'long',day:'numeric',month:'short'})))}</small></span><span class="amt num money trs">+${eur(-d.m)}</span></div>`).join('')}</div>`:'<div id="fcdevs" hidden></div>'}${sh&&bizL(r.f).length?`<div class="list cdevs"><button type="button" class="row tap addr" data-act="bizadd"><i class="tile" style="--c:var(--accent)">${ic('plus',20,2.2)}</i><span class="rt"><b>Asociar un Bizum</b><small class="wrap">De los que apuntaste como ingreso</small></span></button></div>`:''}</div>`:''}
    <label class="fld"><span>${dv?'Quién te lo devolvió':'Nota'} <em>· opcional</em></span><input class="inp" id="fn" value="${r?esc(r.n):''}" autocapitalize="sentences"></label>
    ${ap?`<p class="meta">${ic('info',16)}Registrado con Apple Pay en ${esc(com(ap[1]))}</p>`:''}
    <p class="fwarn" id="fwarn" role="alert" hidden></p>
    <div class="acts">${r?`<button type="button" class="btn btn-d" data-act="movdel" id="fdel" aria-label="Eliminar movimiento"><span>${ic('trash',19)}</span></button>`:''}<button class="btn btn-p" type="submit" id="fsave"><span>${r?'Guardar cambios':'Guardar'}</span></button></div>
   </form>`,{dock:1});
-  setType(fm.t);syncAmt('fm','amtm');syncDate();selRow($('#sh').classList.contains('dock')&&r?r.id:null);
+  setType(fm.t);syncAmt('fm','amtm');syncDate();marca(r);
 }
 function focusAmt(){const i=$('#fm');if(i)try{i.focus({preventScroll:true})}catch(_){i.focus()}}
 function setType(t,user){fm.t=t;fmWarn('');$$('#tseg button').forEach(b=>b.classList.toggle('on',b.dataset.tt===t));
@@ -1826,14 +1827,18 @@ function syncComp(focus){const w=$('#fcompw');if(!w)return;const on=fm.t==='Gast
   else{const q=r2(tot-p),f=r2(q-dv),pc=q>0?Math.min(1,dv/q):0;
     rg.innerHTML=ringH(pc,84,9,'var(--in)',null,`<b class="num">${Math.round(pc*100)}\u00a0%</b><small>devuelto</small>`);
     e.innerHTML=dv>0?`<span class="cl">Te han devuelto <b class="money">${eur(dv)}</b></span>`+(c0(f)>0?`<span class="cl acc">Te deben <b class="money">${eur(f)}</b></span>`:c0(f)<0?`<span class="cl"><b class="money">${eur(-f)}</b> de más (te debían ${$m(q)})</span>`:'<span class="cl">Ya está todo devuelto</span>')
-      :`<span class="cl acc">Te deben <b class="money">${eur(q)}</b></span><span class="cl">Lo que te devuelvan, apúntalo como «Me devuelven»</span>`}
+      :`<span class="cl acc">Te deben <b class="money">${eur(q)}</b></span><span class="cl">${$('#panel [data-act=bizadd]')?'Aún no te han devuelto nada':'Lo que te devuelvan, apúntalo como «Me devuelven»'}</span>`}
   if(focus){const i=$('#fp');if(i&&!i.value)try{i.focus({preventScroll:true})}catch(_){}}}
 /* aviso que pide un segundo toque en Guardar (categoría nueva o importe fuera de lo normal) */
 function fmWarn(h){if(fm)fm.ok=h?fm.ok:'';const e=$('#fwarn');if(!e)return;e.hidden=!h;e.innerHTML=h?ic('alert',17)+'<span>'+h+'</span>':'';const b=$('#fsave span');if(b)b.textContent=h?'Sí, guardar':(fm&&fm.r?'Guardar cambios':'Guardar')}
 function raro(t,m){const v=[];for(const r of D.R)if(r.t===t&&!r.tmp)v.push(Math.abs(r.m));if(v.length<5)return m>=(t==='Ingreso'?20000:2000);
   v.sort((a,b)=>a-b);return m>=Math.max(4*v[Math.min(v.length-1,Math.floor(v.length*.95))],150)}
 function syncChips(){const i=$('#fc');if(!i)return;const v=norm(i.value.trim());let any=false;$$('#cchips .chip').forEach(b=>{const on=!!v&&norm(b.dataset.cc)===v;any=any||on;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});
-  const o=$('#cchips [data-cother]');if(o){const on=!i.hidden&&!any;o.classList.toggle('on',on);o.setAttribute('aria-pressed',String(on))}syncSug()}
+  const o=$('#cchips [data-cother]');if(o){const on=!i.hidden&&!any;o.classList.toggle('on',on);o.setAttribute('aria-pressed',String(on))}syncSug();syncBiz()}
+/* ¿has cambiado algo en la ficha sin guardarlo? (la categoría de un Bizum da igual: va a dejar de ser un ingreso) */
+function cambios(){const r=fm.r,sh=fm.sh,v=q=>$(q).value.trim();return r2(Math.abs(num(v('#fm'))))!==r2(sh?sh.total:Math.abs(r.m))||v('#ff')!==r.f||v('#fn')!==r.n.trim()||v('#fs')!==r.s.trim()||!!sh&&(r2(Math.abs(num(v('#fp'))))!==r2(r.m)||norm(v('#fc'))!==norm(r.c))}
+/* «Asociar a un gasto»: en los ingresos ya apuntados que son un Bizum */
+function syncBiz(){const w=$('#fbizw');if(w)w.hidden=!(fm.t==='Ingreso'&&esBiz({t:'Ingreso',c:$('#fc').value,s:$('#fs').value,n:$('#fn').value}))}
 /* los detalles que más usas en esa categoría, para elegirlos de un toque */
 function syncSug(){const w=$('#ssug'),i=$('#fc');if(!w||!i)return;const v=norm(i.value.trim()),n={},last={},s0=norm($('#fs').value.trim());
   if(v&&fm.t!=='Traspaso')D.R.forEach((r,k)=>{if(r.t!==fm.t||norm(r.c)!==v)return;const s=r.s.trim(),q=norm(s);if(!q||q===v)return;n[q]=(n[q]||0)+1;last[q]={s,k}});
@@ -1938,15 +1943,55 @@ function openCat(c){
 /* día del calendario */
 function openDay(f){const a=(D.byM.get(f.slice(0,7))||[]).filter(r=>r.f===f&&vis(r)).sort(byNew),g=SUM(a,'Gasto'),i=SUM(a,'Ingreso');
   sheet(`${shH(cap(pdt(f).toLocaleDateString('es-ES',{weekday:'long',day:'numeric',month:'long'})),a.length?`${a.length} ${a.length===1?'movimiento':'movimientos'}${g?' · '+$m(g)+' en gastos':''}${i?' · '+$m(i)+' en ingresos':''}`:'')}${a.length?`<div class="list">${a.map(r=>mvRow(r)).join('')}</div>`:emptyH('leaf','Día sin gastos','No registraste ningún movimiento este día.')}`,{detent:1})}
-/* «Me devuelven»: de qué gasto compartido es (o editarlo como cualquier movimiento) */
-function openDev(r){fm={r,t:r.t,neg:false,dir:-1,ok:'',comp:false,sh:null};const cur=D.C.get(normc(r.s))||null;
-  const L=[...D.C.values()].filter(o=>c0(o.pend)>0||o===cur||ddif(o.adv.f,iso(now))<=90).sort((a,b)=>a.adv.f<b.adv.f?1:a.adv.f>b.adv.f?-1:0).slice(0,10);
+/* ---------- lo que te devuelven: de qué gasto es ---------- */
+/* un ingreso que puede ser dinero que te devuelven: lo dice su categoría (Bizum, o «Me devuelven» de antes del script v5), su detalle o su nota */
+const esBiz=r=>r.t==='Ingreso'&&(/^me devuelven?$/.test(normc(r.c).trim())||/\bbizums?\b/.test(norm(r.c+' '+r.s+' '+r.n)));
+/* «te deben 50 €» o «21 dic» no se parten en dos líneas */
+const nb=s=>String(s).replace(/ /g,'\u00a0');
+/* cómo se llama un gasto en las listas: el comercio, el detalle o la categoría */
+const nomG=g=>{const a=/^Apple Pay: (.+)$/.exec(g.n);return a?com(a[1]):g.s||g.c};
+/* una etiqueta que no lleve ya otro gasto compartido (el script hace lo mismo) */
+const etLibre=e=>{let x=e;for(let k=2;D.C.has(normc(x))||normc(x)==='sin asociar';k++)x=e+' ('+k+')';return x};
+const opt=(act,k,tl,b,small)=>`<button type="button" class="row tap" data-act="${act}" data-k="${esc(k)}">${tl}<span class="rt"><b class="wrap">${b}</b><small class="wrap">${small}</small></span>${ic('chevR',16,2)}</button>`;
+const tileU=i=>`<i class="tile" style="--c:var(--mut)">${ic(i,20,2)}</i>`;
+/* los gastos entre los que elegir: primero donde te deben dinero, luego los que aún no has compartido (el más cercano en fecha, primero) y los ya devueltos.
+   Con n = 0 solo salen los que te deben: el resto, con «Es de otro gasto». El suyo (cur) no se repite: ya lo dice la ficha */
+const lejosDe=r=>f=>{const k=ddif(f,r.f);return k>=0?k:1000-k};
+const filaG=(o,x)=>opt('devto',o.et,o.g?tile(o.g.c):tileU('users'),esc(o.et),(c0(o.pend)>0?'Te deben '+$m(o.pend):c0(o.pend)<0?'Te han devuelto '+$m(-o.pend)+' de más':'Todo devuelto')+(c0(o.pend)===c0(x)?' · cuadra justo':' · pagaste '+$m(o.total)));
+function pendG(r,cur){const x=Math.abs(r.m),L=lejosDe(r),just=o=>c0(o.pend)===c0(x)?0:1;return pendC().filter(o=>o!==cur).sort((a,b)=>just(a)-just(b)||L(a.adv.f)-L(b.adv.f)).map(o=>filaG(o,x)).join('')}
+function gastosH(r,cur,n){const x=Math.abs(r.m),L=lejosDe(r),just=v=>c0(v)===c0(x)?0:1,sec=(t,h)=>h?`<p class="sub">${t}</p><div class="list">${h}</div>`:'',
+    H=n?[...D.C.values()].filter(o=>c0(o.pend)<=0&&o!==cur).sort((a,b)=>L(a.adv.f)-L(b.adv.f)).slice(0,n>5?20:3):[],
+    S=n?D.R.filter(g=>g.t==='Gasto'&&!g.tmp&&!D.P.has(g.id)&&c0(g.m)>=c0(x)&&ddif(r.f,g.f)<=30).sort((a,b)=>just(a.m)-just(b.m)||L(a.f)-L(b.f)||b.id-a.id):[];
+  return sec('Te deben',pendG(r,cur))
+    +sec('Gastos sin compartir',S.slice(0,n).map(g=>opt('devg',g.id,tile(g.c),esc(nomG(g)),esc(cap(fmtD(g.f,{weekday:'short',day:'numeric',month:'short'})))+' · '+(just(g.m)?'pagaste '+$m(g.m):'te lo devuelven entero'))).join('')+(S.length>n?`<button type="button" class="row tap addr" data-act="devmas"><i class="tile" style="--c:var(--accent)">${ic('more',20,2.2)}</i><span class="rt"><b>Ver más gastos</b></span></button>`:''))
+    +sec('Ya devueltos',H.map(o=>filaG(o,x)).join(''))}
+const otroG=n=>n?'':opt('devmas','',tileU('search'),'Es de otro gasto','Búscalo, aunque no lo hayas compartido');
+/* «Ver más»: se alarga la lista sin perder el sitio por el que ibas */
+const sigue=f=>{const pn=$('#panel'),y=pn.scrollTop;f();goDet('l');pn.scrollTop=y};
+const marca=r=>selRow($('#sh').classList.contains('dock')&&r?r.id:null);
+/* un Bizum apuntado como ingreso: de qué gasto es. Con «q», viene de la pregunta de Inicio */
+function openBizQ(id,q,n=q?0:5){const r=D.R.find(x=>String(x.id)===String(id));if(!r||r.t!=='Ingreso'){closeSheet({plain:1});return}fm={r,q,t:r.t,neg:false,dir:1,ok:'',comp:false,sh:null};
+  sheet(`${shH('¿De qué gasto es?',`${esc(r.c)} de ${$m(r.m)} · ${nb(fmtD(r.f))}${r.s?' · '+esc(r.s):''}${r.n?' · '+esc(r.n):''}`,`<i class="tile lg" style="--c:var(--in)">${ic('ret',25,2.1)}</i>`)}
+  <p class="meta">${ic('info',16)}<span>Se resta de lo que te deben y deja de contar como ingreso.</span></p>${gastosH(r,null,n)}
+  <p class="sub">Otra cosa</p><div class="list">${otroG(n)}${opt('devto','',tileU('ret'),'Aún no lo sé','Deja de contar como ingreso y lo asocias más tarde')}${q?opt('bizno','',tileU('x'),'No, es un ingreso','No te devolvían nada: no se volverá a preguntar'):''}</div>`,{detent:1,dock:1});marca(r)}
+/* «Me devuelven»: de qué gasto es, corregirlo o decir que era un ingreso */
+function openDev(r,n){fm={r,t:r.t,neg:false,dir:-1,ok:'',comp:false,sh:null};const cur=D.C.get(normc(r.s))||null;n=n===undefined?(cur?0:5):n;
   sheet(`${shH('Me devuelven',esc(cap(fmtD(r.f,{weekday:'long',day:'numeric',month:'long'})))+(r.n?' · '+esc(r.n):''),`<i class="tile lg" style="--c:var(--in)">${ic('ret',25,2.1)}</i>`)}
   <div class="stats"><div><span>Importe</span><b class="num money">+${eur(-r.m)}</b><small>No cuenta como ingreso</small></div><div><span>De</span><b>${cur?esc(cur.et):'Sin asociar'}</b><small>${cur?(c0(cur.pend)>0?'Te deben '+$m(cur.pend):c0(cur.pend)<0?'Te han devuelto '+$m(-cur.pend)+' de más':'Todo devuelto'):'Elige su gasto'}</small></div></div>
-  <p class="sub">¿De qué gasto compartido es?</p>
-  ${L.length?`<div class="list">${L.map(o=>devOpt(o,o===cur)).join('')}${cur?devOpt(null,false):''}</div>`:`<p class="meta">${ic('info',16)}<span>Aún no tienes gastos compartidos. Abre el gasto, activa «Gasto compartido» y este dinero se asociará solo.</span></p>`}
-  <div class="acts" style="margin-top:16px"><button type="button" class="btn btn-d" data-act="movdel" id="fdel" aria-label="Eliminar movimiento"><span>${ic('trash',19)}</span></button><button type="button" class="btn btn-s wide" data-act="devedit"><span>Editar</span></button></div>`,{detent:1})}
-const devOpt=(o,on)=>`<button type="button" class="row tap${on?' devon':''}" data-act="devto" data-k="${o?esc(o.et):''}"${on?' aria-current="true"':''}>${o&&o.g?tile(o.g.c):`<i class="tile" style="--c:var(--mut)">${ic(o?'users':'x',20,2)}</i>`}<span class="rt"><b>${o?esc(o.et):'Sin asociar'}</b><small class="wrap">${o?(c0(o.pend)>0?'Te deben '+$m(o.pend):'Todo devuelto')+' · pagaste '+$m(o.total):'No es de ningún gasto compartido'}</small></span>${on?ic('check',18,2.4):''}</button>`;
+  ${n?gastosH(r,cur,n):''}
+  <p class="sub">${n?'Otra cosa':'¿No es de ese gasto?'}</p><div class="list">${n?'':pendG(r,cur)}${otroG(n)}${cur?opt('devto','',tileU('x'),'Sin asociar','Aún no sé de qué gasto es'):''}${opt('deving','',tile(D.cmap.get('bizum')||'Bizum'),'En realidad es un ingreso','Vuelve a contar como ingreso, en Bizum')}</div>
+  <div class="acts" style="margin-top:16px"><button type="button" class="btn btn-d" data-act="movdel" id="fdel" aria-label="Eliminar movimiento"><span>${ic('trash',19)}</span></button><button type="button" class="btn btn-s wide" data-act="devedit"><span>Editar</span></button></div>`,{detent:1,dock:1});marca(r)}
+/* un gasto que aún no era compartido: cuál era tu parte. Sale ya calculada, como si con este dinero te lo hubieran devuelto todo */
+function openParte(g){const r=fm.r,x=Math.abs(r.m);Object.assign(fm,{g,et:'',k1:{},k2:{},j1:null});
+  sheet(`${shH('¿Cuál era tu parte?',`${esc(nomG(g))} · ${$m(g.m)} ${nb('el '+fmtD(g.f))}`,tile(g.c,undefined,'lg'))}
+  <form id="pf" novalidate autocomplete="off"><p class="meta" style="margin-bottom:14px">${ic('users',16)}<span id="ppm"></span></p><div class="cbox"><div class="cbr"><span id="pring" class="cring"></span><div class="cbc"><label class="fld cpart"><span>Tu parte</span><input class="inp num" id="pp" inputmode="decimal" placeholder="0,00" value="${ed(r2(g.m-x))}" aria-label="Tu parte en euros" enterkeyhint="done"></label><p class="meta" id="ppi"></p></div></div></div>
+  <div class="acts"><button type="button" class="btn btn-s" data-act="devvolver"><span>Atrás</span></button><button class="btn btn-p" type="submit" id="psave"><span>Asociar</span></button></div></form>`,{dock:1});marca(r);partePinta()}
+const entero=()=>c0(fm.g.m)===c0(Math.abs(fm.r.m));   // te devuelven justo lo que pagaste
+function partePinta(){const g=fm.g,x=Math.abs(fm.r.m),v=$('#pp').value.trim(),p=v?r2(Math.abs(num(v))):NaN,e=$('#ppi'),rg=$('#pring'),todo=p===0&&entero(),ok=todo||p>0&&c0(p)<c0(g.m);
+  rg.hidden=!ok;e.classList.toggle('cmeta',ok);$('#ppm').textContent=todo?'Te lo devuelven entero: ni cuenta como gasto ni como ingreso.':'Pasa a ser un gasto compartido: solo cuenta tu parte.';
+  if(!ok){e.innerHTML=ic(v?'alert':'users',16)+`<span>${p>0?'Tu parte tiene que ser menor que lo que pagaste ('+$m(g.m)+')':'Escribe lo que te tocaba a ti: el resto te lo deben'}</span>`;return}
+  const q=r2(g.m-p),f=r2(q-x),pc=Math.min(1,x/q);rg.innerHTML=ringH(pc,84,9,'var(--in)',null,`<b class="num">${Math.round(pc*100)}\u00a0%</b><small>devuelto</small>`);
+  e.innerHTML=`<span class="cl">Te devuelven <b class="money">${eur(x)}</b></span>`+(c0(f)>0?`<span class="cl acc">Te deben <b class="money">${eur(f)}</b> más</span>`:c0(f)<0?`<span class="cl"><b class="money">${eur(-f)}</b> de más (te debían ${$m(q)})</span>`:'<span class="cl">Queda todo devuelto</span>')}
 /* lo que te deben, gasto a gasto, y lo que aún no sabes de qué gasto es */
 function openDeben(){const P=pendC(),S=D.S,tot=P.reduce((s,o)=>s+o.pend,0);if(!P.length&&!S.length){closeSheet({plain:1});return}
   sheet(`${shH('Te deben',P.length?`${$m(tot)} de ${P.length} ${P.length===1?'gasto compartido':'gastos compartidos'}`:'Nada pendiente')}
@@ -1955,22 +2000,62 @@ function openDeben(){const P=pendC(),S=D.S,tot=P.reduce((s,o)=>s+o.pend,0);if(!P
 /* un Bizum apuntado como ingreso después de un gasto compartido que te deben: ¿es parte de lo que te devuelven? */
 const bizK=r=>r.f+'|'+r.m.toFixed(2)+'|'+normc(r.n||'');
 function bizCand(){const P=pendC();if(!P.length)return null;const no=LS.get('fin_bizno',{});
-  for(const r of D.R)if(r.t==='Ingreso'&&!r.tmp&&/^(bizum|me devuelven?)$/.test(normc(r.c).trim())&&!no[bizK(r)]){
+  for(const r of D.R)if(!r.tmp&&esBiz(r)&&!no[bizK(r)]){
     const ok=P.filter(o=>o.adv.f<=r.f&&ddif(o.adv.f,r.f)<=45&&c0(r.m)<=c0(o.pend));if(ok.length)return{r,o:ok.find(o=>c0(o.pend)===c0(r.m))||ok[0]}}
   return null}
-function openBizQ(id){const r=D.R.find(x=>String(x.id)===String(id));if(!r||r.t!=='Ingreso'){closeSheet({plain:1});return}fm={r,t:r.t,neg:false,dir:1,ok:'',comp:false,sh:null};
-  const L=pendC().filter(o=>o.adv.f<=r.f);
-  sheet(`${shH('¿Es de un gasto compartido?',`${esc(r.c)} de ${$m(r.m)} · ${fmtD(r.f)}${r.n?' · '+esc(r.n):''}`,`<i class="tile lg" style="--c:var(--in)">${ic('ret',25,2.1)}</i>`)}
-  <p class="meta">${ic('info',16)}<span>Si es parte de lo que te deben, se resta de ahí y no cuenta como ingreso.</span></p>
-  <div class="list">${L.map(o=>`<button type="button" class="row tap" data-act="bizto" data-k="${esc(o.et)}">${o.g?tile(o.g.c):`<i class="tile" style="--c:var(--mut)">${ic('users',20,2)}</i>`}<span class="rt"><b>Sí, de ${esc(o.et)}</b><small class="wrap">Te deben ${$m(o.pend)} · pagaste ${$m(o.total)}</small></span>${ic('chevR',16,2)}</button>`).join('')}</div>
-  <button type="button" class="btn btn-s wide" data-act="bizno" style="margin-top:14px"><span>No, es un ingreso</span></button>`,{detent:1})}
-function bizNo(){const r=fm&&fm.r;if(!r)return;haptic();const o=LS.get('fin_bizno',{});o[bizK(r)]=1;LS.set('fin_bizno',o);closeSheet();render(false);toast('Hecho: sigue siendo un ingreso')}
-/* asociar a un gasto compartido: un «Me devuelven» a otro gasto, o un ingreso que en realidad te devolvían */
-async function asocia(et,b,conv){const r=fm&&fm.r;if(!r)return;et=et||'Sin asociar';if(!conv&&normc(et)===normc(r.s)){closeSheet();return}busy(b,1);
-  try{const m=conv?-r.m:r.m,j=await api('guardar',{fila:r.id,chk:r.raw,chkf:r.f,chkm:r.m,tipo:'Traspaso',monto:String(m),categoria:'Compartido',subcategoria:et,fecha:r.f,notas:r.n});
-    Object.assign(r,{t:'Traspaso',c:'Compartido',c0:'Compartido',s:et,m});if(j.chk)r.raw=j.chk;delete r._q;reindex();closeSheet();render(false);
-    const o=D.C.get(normc(et));toast(o?`Asociado a ${o.et}${c0(o.pend)>0?' · te deben '+eur(o.pend):c0(o.pend)<0?' · te han devuelto '+eur(-o.pend)+' de más':' · ya te lo han devuelto todo'}`:'Queda sin asociar');load()}
-  catch(x){if(isChg(x)){closeSheet();toast(CHG);load(true)}else toast(x.message)}finally{busy(b,0)}}
+const noPregunta=r=>{const o=LS.get('fin_bizno',{});o[bizK(r)]=1;LS.set('fin_bizno',o)};
+function bizNo(){const r=fm&&fm.r;if(!r)return;haptic();noPregunta(r);closeSheet();render(false);toast('Hecho: sigue siendo un ingreso')}
+/* los Bizum que siguen como ingreso, para asociarlos desde el gasto compartido: los de después del gasto, por orden; luego los de antes */
+const bizL=f=>{const lejos=x=>{const k=ddif(f,x.f);return k>=0?k:1000-k};return D.R.filter(r=>!r.tmp&&esBiz(r)).sort((a,b)=>lejos(a)-lejos(b)||a.id-b.id)};
+function openBizL(n=8){const o=fm&&fm.sh,g=fm&&fm.r;if(!o||!g)return;const L=bizL(g.f);
+  sheet(`${shH('¿Qué Bizum es?',`${esc(o.et)} · ${c0(o.pend)>0?nb('te deben ')+$m(o.pend):nb('todo devuelto')}`,tile(g.c,undefined,'lg'))}
+  <p class="meta">${ic('info',16)}<span>El que toques deja de contar como ingreso y se resta de lo que te deben.</span></p>
+  <div class="list">${L.slice(0,n).map(r=>`<button type="button" class="row tap" data-act="bizpon" data-id="${r.id}">${tile(r.c)}<span class="rt"><b class="wrap">${esc(r.n||r.s||r.c)}</b><small class="wrap">${esc(cap(fmtD(r.f,{weekday:'short',day:'numeric',month:'short'})))}${c0(r.m)===c0(o.pend)?' · cuadra justo':''}</small></span><span class="amt num money pos">+${eur(r.m)}</span></button>`).join('')}${L.length>n?`<button type="button" class="row tap addr" data-act="bizmas"><i class="tile" style="--c:var(--accent)">${ic('more',20,2.2)}</i><span class="rt"><b>Ver más</b></span></button>`:''}</div>
+  <div class="acts" style="margin-top:14px"><button type="button" class="btn btn-s wide" data-act="bizatras"><span>Volver al gasto</span></button></div>`,{detent:1,dock:1});marca(g)}
+/* cambia lo que es un movimiento de la hoja (un Bizum que en realidad te devolvía un gasto, o al revés): misma fila, misma fecha */
+const comoDev=(r,et)=>({t:'Traspaso',c:'Compartido',s:et,m:-Math.abs(r.m),n:notaDe(r)});
+/* al dejar de ser un ingreso, su detalle no se pierde: pasa a la nota */
+const notaDe=r=>r.t==='Ingreso'&&r.s.trim()&&!norm(r.n).includes(norm(r.s.trim()))?[r.s.trim(),r.n.trim()].filter(Boolean).join(' · '):r.n;
+const tal=r=>({t:r.t,c:r.c0||r.c,s:r.s,m:r.m,n:r.n});
+async function pasaA(r,q,k){const j=await api('guardar',conRid(k,{fila:r.id,chk:r.raw,chkf:r.f,chkm:r.m,tipo:q.t,monto:String(q.m),categoria:q.c,subcategoria:q.s,fecha:r.f,notas:q.n}));
+  return Object.assign({},r,q,{c:D.cmap.get(normc(q.c))||q.c,c0:q.c,raw:j.chk||r.raw,_q:undefined})}
+/* lo cambiado se ve al momento; la hoja lo confirma enseguida */
+function enD(a,b){saldoMov(a,-1);saldoMov(b,1);const i=D.R.findIndex(x=>x.id===a.id);if(i>=0)D.R[i]=b;reindex()}
+const falloB=(x,k)=>{if(isChg(x)){closeSheet();toast(CHG);load(true)}else{if(x.red)k.cayo=1;toast(x.red?(navigator.onLine?'Tu hoja no responde. ':'Sin conexión. ')+'Tócalo otra vez: no se apuntará dos veces':x.message)}};
+const quedaT=o=>c0(o.pend)>0?' · te deben '+eur(o.pend):c0(o.pend)<0?' · te han devuelto '+eur(-o.pend)+' de más':' · ya te lo han devuelto todo';
+/* asociar un Bizum o un «Me devuelven» a un gasto compartido (o dejarlo sin asociar), y al revés: que vuelva a ser un ingreso */
+async function mueve(r,q,b,txt,luego){const k=fm.km||(fm.km={});busy(b,1);
+  try{const v=await pasaA(r,q,k),a=tal(r);enD(r,v);if(luego)luego(v);else closeSheet();render(false);
+    toast(txt(),{label:'Deshacer',fn:()=>desMueve(v,a)});load()}
+  catch(x){falloB(x,k)}finally{busy(b,0)}}
+async function desMueve(v,a,k={}){try{const w=await pasaA(v,a,k);enD(v,w);render(false);
+    /* si sigue abierta la ficha del gasto compartido, también se pone al día (salvo que estés cambiando algo) */
+    const o=shOpen()&&$('#mf')&&fm.sh&&!cambios()?D.C.get(normc(fm.sh.et)):null;if(o&&o.g)openMov(o.g);
+    toast('Hecho: como estaba');load()}
+  catch(x){if(isChg(x)){toast(CHG);load(true)}else{k.cayo=1;avisoRe('Aún no se ha podido deshacer',()=>desMueve(v,a,k))}}}
+function asocia(et,b){const r=fm&&fm.r;if(!r)return;et=et||'Sin asociar';if(isDev(r)&&normc(et)===normc(r.s)){closeSheet();return}
+  mueve(r,comoDev(r,et),b,()=>{const o=D.C.get(normc(et));return o?'Asociado a '+o.et+quedaT(o):'Queda sin asociar: no cuenta como ingreso'})}
+function aIngreso(b){const r=fm&&fm.r;if(r)mueve(r,{t:'Ingreso',c:D.cmap.get('bizum')||'Bizum',s:'',m:Math.abs(r.m),n:r.n},b,()=>'Vuelve a contar como ingreso',v=>{noPregunta(v);closeSheet()})}
+/* desde el gasto compartido: se asocia y se vuelve a él, para seguir con el siguiente */
+function bizPon(id,b){const r=D.R.find(x=>String(x.id)===String(id)),o=fm&&fm.sh;if(!r||!o)return;const et=o.et;if(fm.kr!==r.id){fm.kr=r.id;fm.km={}}
+  mueve(r,comoDev(r,et),b,()=>{const n=D.C.get(normc(et));return 'Asociado'+(n?quedaT(n):'')},()=>{const n=D.C.get(normc(et));if(n&&n.g)openMov(n.g);else closeSheet()})}
+/* compartir un gasto y asociarle el dinero: primero el dinero, con la etiqueta que llevará el gasto (no mueve ninguna fila), y luego el gasto */
+async function saveParte(){const r=fm.r,g=fm.g,v=$('#pp').value.trim(),p=v?r2(Math.abs(num(v))):NaN,b=$('#psave'),f=fm;
+  if(p===0&&entero()){mueve(r,{t:'Gasto',c:g.c0||g.c,s:g.s||nomG(g),m:-Math.abs(r.m),n:notaDe(r)},b,()=>'Te lo han devuelto entero: ya no cuenta');return}
+  if(!(p>0)){bad('#pp');toast('Escribe tu parte');return}if(c0(p)>=c0(g.m)){bad('#pp');toast('Tu parte tiene que ser menor que lo que pagaste');return}
+  busy(b,1);f.et=f.et||etLibre(etq(g.n,g.s,g.c,g.f));const q={fila:g.id,chk:g.raw,parte:String(p),etiqueta:f.et},total=g.m,a=tal(r);
+  try{f.j1=f.j1||await pasaA(r,comoDev(r,f.et),f.k1);
+    let j;try{j=await api('compartir',conRid(f.k2,q))}
+    catch(x){if(isChg(x))throw x;closeSheet();avisoRe('Falta compartir '+nomG(g),()=>reComp(q));load(true);return}
+    /* al compartir entra una fila justo encima del gasto: las de más abajo bajan una */
+    const d=f.j1,w=Object.assign({},d,{id:d.id>=g.id?d.id+1:d.id}),ga={id:j.fila,raw:j.chk};
+    enD(r,Object.assign({},d,{tmp:1}));const gg=D.R.find(x=>x.id===g.id);if(gg){Object.assign(gg,{m:p,tmp:1,_q:undefined});D.R.push({id:-Date.now(),f:gg.f,ts:gg.ts,t:'Traspaso',c:'Compartido',c0:'Compartido',s:f.et,m:r2(total-p),n:'Pagado por otros',tmp:1})}
+    /* lo que falta lo dice el script: puede haber asociado también algún «Me devuelven» que estaba sin asociar */
+    reindex();closeSheet();render(false);toast(clean(j.mensaje).replace(' (1 devolución asociada)',''),{label:'Deshacer',fn:()=>desParte(w,a,ga,total)});load()}
+  catch(x){falloB(x,f.j1?f.k2:f.k1)}finally{busy(b,0)}}
+/* deshacerlo: el dinero vuelve a ser lo que era y el gasto deja de ser compartido */
+async function desParte(w,a,ga,total,k1={},k2={}){try{if(!k1.ok){await pasaA(w,a,k1);k1.ok=1}await api('compartir',conRid(k2,{fila:ga.id,chk:ga.raw,parte:String(total)}));toast('Hecho: como estaba');load(true)}
+  catch(x){if(isChg(x)){toast(CHG);load(true)}else{(k1.ok?k2:k1).cayo=1;avisoRe('Aún no se ha podido deshacer',()=>desParte(w,a,ga,total,k1,k2))}}}
 /* «Hoy puedes gastar», explicado: de dónde sale la cifra, línea a línea */
 function openHoy(){const h=hoyF();if(!h)return;const f=h.f,L=hlR,
     antes=r2(f.gs-(h.neg?0:h.gh)),resta=r2(f.libre+(h.neg?0:h.gh)),NM=c=>c==='Nómina'?'Tu nómina de siempre':'Tu «'+esc(c)+'» de siempre';
@@ -2092,7 +2177,7 @@ async function saveGoal(){const m=num($('#gm').value),b=$('#gsave');if(!(m>0)){b
     const j=await post(conRid(gs,{accion:'aportar',nombre:gs.o.n,importe:String(v)}));closeSheet();toast(clean(j.mensaje)||'Guardado');load()}catch(x){if(x.red)gs.cayo=1;toast(x.red?SINRED():x.message)}finally{busy(b,0)}}
 
 /* ---------- ajustes ---------- */
-const PK='fin_pin',getPin=()=>LS.get(PK,null);
+const PK='fin_pin',getPin=()=>LS.get(PK,null),conN=()=>'Conectado · '+D.R.filter(vis).length+' movimientos';
 function openSettings(){
   if(!cfg)return;
   sheet(`${shH('Ajustes')}
@@ -2104,7 +2189,7 @@ function openSettings(){
   <section class="sg"><h4>Datos</h4><div class="sgrp">
    <button type="button" class="srow" data-act="csv"><span>Exportar movimientos<br><small class="mut">Archivo CSV para Excel o Numbers</small></span>${ic('download',20)}</button>
    <div class="srow"><span>Copia de seguridad<br><small class="mut" id="sbk">Comprobando…</small></span></div></div></section>
-  <section class="sg"><h4>Conexión</h4><details class="conn" id="conn"${D?'':' open'}><summary><span class="cnd${D?'':' off'}" aria-hidden="true"></span><span class="grow" id="sconS">${D?`Conectado · ${D.R.length} movimientos`:'Sin conectar'}</span><span class="cch c1">Cambiar</span><span class="cch c2">Ocultar</span></summary>
+  <section class="sg"><h4>Conexión</h4><details class="conn" id="conn"${D?'':' open'}><summary><span class="cnd${D?'':' off'}" aria-hidden="true"></span><span class="grow" id="sconS">${D?conN():'Sin conectar'}</span><span class="cch c1">Cambiar</span><span class="cch c2">Ocultar</span></summary>
    <label class="fld"><span>URL de la aplicación web</span><input class="inp" id="surl" type="url" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cfg.url)}"></label>
    <label class="fld"><span>Token</span><span class="pwf"><input class="inp" id="stok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(cfg.token)}"><button type="button" class="ib" data-act="showtok" aria-label="Mostrar token">${ic('eye',18)}</button></span></label>
    <button class="btn btn-s wide" data-act="savecfg" id="scfg"><span>Probar y guardar</span></button>
@@ -2126,7 +2211,7 @@ async function testCfg(url,token){const j=await api('datos',null,{url,token});if
 async function saveCfg(){const url=$('#surl').value.trim().split('?')[0],tok=$('#stok').value.trim(),b=$('#scfg'),o=$('#sconn');
   if(!validUrl(url)){o.className='sgs neg';o.textContent='La URL debe empezar por https://script.google.com/ y terminar en /exec';bad('#surl');return}
   if(!tok){bad('#stok');return}
-  busy(b,1);try{const j=await testCfg(url,tok);cfg={url,token:tok};LS.set('fin_cfg',cfg);LS.set('fin_d',{t:Date.now(),j});setData(j);last=Date.now();msg.err='';drawMsg();render();o.className='sgs pos';o.textContent='Conectado · '+D.R.length+' movimientos';const s=$('#sconS');if(s)s.textContent=o.textContent;const d=$('#conn .cnd');if(d)d.classList.remove('off');toast('Conexión guardada')}
+  busy(b,1);try{const j=await testCfg(url,tok);cfg={url,token:tok};LS.set('fin_cfg',cfg);LS.set('fin_d',{t:Date.now(),j});setData(j);last=Date.now();msg.err='';drawMsg();render();o.className='sgs pos';o.textContent=conN();const s=$('#sconS');if(s)s.textContent=o.textContent;const d=$('#conn .cnd');if(d)d.classList.remove('off');toast('Conexión guardada')}
   catch(x){o.className='sgs neg';o.textContent=x.message}finally{busy(b,0)}}
 function setTheme(t){st.theme=t;LS.set('fin_theme',t);applyTheme(t);$$('#thseg button').forEach(b=>b.classList.toggle('on',b.dataset.th===t))}
 function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;
@@ -2161,7 +2246,7 @@ function wOpen(y){
   const G=R.filter(r=>r.t==='Gasto'),V2=G.filter(r=>!isFx(r)),ing=SUM(R,'Ingreso'),gas=SUM(R,'Gasto'),vt=V2.reduce((a,r)=>a+r.m,0),
     cat=Object.entries(CG(V2)).sort((a,b)=>b[1]-a[1])[0],cm={},cs={},mg=Array(12).fill(0),mi=Array(12).fill(0),mc=Array(12).fill(0),wd=Array(7).fill(0),wn=Array(7).fill(0);
   V2.forEach(r=>{if(r.m<=0)return;const m=/^Apple Pay: (.+)$/.exec(r.n);if(m){const k=com(m[1]);cm[k]=(cm[k]||0)+1}else if(r.s)cs[r.s]=(cs[r.s]||0)+1});
-  R.forEach(r=>{mc[+r.f.slice(5,7)-1]++;if(r.t!=='Traspaso')(r.t==='Ingreso'?mi:mg)[+r.f.slice(5,7)-1]+=r.m});
+  R.forEach(r=>{if(vis(r))mc[+r.f.slice(5,7)-1]++;if(r.t!=='Traspaso')(r.t==='Ingreso'?mi:mg)[+r.f.slice(5,7)-1]+=r.m});
   const topM=Object.entries(cm).sort((a,b)=>b[1]-a[1])[0],topS=Object.entries(cs).sort((a,b)=>b[1]-a[1])[0],act=[...Array(12).keys()].filter(i=>mi[i]||mg[i]),
     caro=act.reduce((b,i)=>mg[i]>mg[b]?i:b,act[0]),aho=act.reduce((b,i)=>mi[i]-mg[i]>mi[b]-mg[b]?i:b,act[0]),dias=new Set(V2.filter(r=>r.m>0).map(r=>r.f)),big=[...V2].sort((a,b)=>b.m-a.m)[0],
     SU=G.filter(r=>r.c==='Suscripciones'),stt=SU.reduce((a,r)=>a+r.m,0),sm={},end=y===now.getFullYear()?today0():new Date(y,11,31,12);
@@ -2175,7 +2260,7 @@ function wOpen(y){
   if(cat)WS.push({bg:'#7a2f3f,#2a0f17',k:'Tu categoría estrella',t:[cat[0]],p:[M(cat[1]),`, el ${Math.round(cat[1]/vt*100)}${NB}% de tu gasto del día a día.`],v:{ty:'ring',e:ce(cat[0]),f:vt>0?cat[1]/vt:0}});
   WS.push(topM&&topM[1]>=3?{bg:'#7a5a1f,#2a1d08',k:'Donde más volviste',t:[topM[0]],p:[`${topM[1]} visitas este año.`],v:{ty:'dots',n:topM[1]}}
     :topS&&topS[1]>=2?{bg:'#7a5a1f,#2a1d08',k:'Lo que más repetiste',t:[topS[0]],p:[`${topS[1]} veces este año.`],v:{ty:'dots',n:topS[1]}}
-    :{bg:'#7a5a1f,#2a1d08',k:'Este año registraste',t:[String(R.length)],p:['movimientos. Constancia de la buena.'],v:{ty:'bars',vals:mc.map(n=>n||null),hi:-1,lab:'Movimientos de cada mes',cnt:1}});
+    :{bg:'#7a5a1f,#2a1d08',k:'Este año registraste',t:[String(R.filter(vis).length)],p:['movimientos. Constancia de la buena.'],v:{ty:'bars',vals:mc.map(n=>n||null),hi:-1,lab:'Movimientos de cada mes',cnt:1}});
   if(act.length>1)WS.push({bg:'#1f4a7a,#0b1a2b',k:'Tu mejor mes',t:[cap(MES[aho])],p:[mi[aho]>=mg[aho]?'Ahorraste ':'Fue tu mes con mejor resultado: ',M(mi[aho]-mg[aho]),`. El más caro fue ${MES[caro]}, con `,M(mg[caro]),' de gasto.'],
     v:{ty:'bars',vals:[...Array(12).keys()].map(i=>act.includes(i)?mi[i]-mg[i]:null),hi:aho,lab:'Lo que ahorraste cada mes'}});
   WS.push({bg:'#4a1f7a,#160b2b',k:'Tu racha más larga sin gastar',t:[`${best} ${best===1?'día':'días'}`],p:[`Sin contar gastos fijos, ${lib} ${lib===1?'día':'días'} de ${y} no gastaste nada.${wk[wb]?' Los '+WD[wb]+' son tus días más caros.':''}`],
@@ -2352,13 +2437,19 @@ function onClick(e){
     case'mov':{const r=D&&D.R.find(z=>String(z.id)===a.dataset.id);if(!r)break;if(r.tmp){toast('Se está guardando en tu hoja…');break}openMov(r);break}
     case'movdel':delMov();break;
     case'dev':{const r=D&&D.R.find(z=>String(z.id)===a.dataset.id);if(!r)break;if(r.tmp){toast('Se está guardando en tu hoja…');break}openDev(r);break}
-    case'devto':asocia(a.dataset.k,a,0);break;
+    case'devto':asocia(a.dataset.k,a);break;
+    case'devg':{const g=D.R.find(z=>String(z.id)===a.dataset.k);if(g)openParte(g);break}
+    case'devmas':{const n=$$('#panel [data-act=devg]').length+15;sigue(()=>{if(isDev(fm.r))openDev(fm.r,n);else openBizQ(fm.r.id,fm.q,n)});break}
+    case'devvolver':if(isDev(fm.r))openDev(fm.r);else openBizQ(fm.r.id,fm.q);break;
+    case'deving':aIngreso(a);break;
+    case'bizde':case'bizadd':if(cambios()){toast('Guarda antes los cambios');break}if(a.dataset.act==='bizde')openBizQ(fm.r.id);else openBizL();break;
+    case'bizmas':sigue(()=>openBizL($$('#panel [data-act=bizpon]').length+20));break;
+    case'bizpon':bizPon(a.dataset.id,a);break;case'bizatras':if(fm&&fm.r)openMov(fm.r);break;
     case'devedit':if(fm&&fm.r)openMov(fm.r);break;
     case'deben':openDeben();break;
     case'hoy':openHoy();break;
     case'raras':openRaras();break;case'rarasok':rarasOk();break;
-    case'bizq':openBizQ(a.dataset.id);break;
-    case'bizto':asocia(a.dataset.k,a,1);break;
+    case'bizq':openBizQ(a.dataset.id,1);break;
     case'bizno':bizNo();break;
     case'more':st.lim+=80;drawMovs();break;
     case'qx':st.q='';$('#q').value='';drawMovs();$('#q').focus();break;
@@ -2393,11 +2484,11 @@ function onClick(e){
     case'goaldel':confirmTap(a,()=>delGoal(a),'Toca otra vez para eliminarlo');break;
   }
 }
-function onSubmit(e){const f=e.target;e.preventDefault();if(f.id==='mf')saveMov();else if(f.id==='saf')saveSub();else if(f.id==='gf')saveGoal();else if(f.id==='gof')saveGoalForm();else if(f.id==='bf')saveBud();else if(f.id==='wf')welcome();else if(f.id==='af')saveAcct()}
+function onSubmit(e){const f=e.target;e.preventDefault();if(f.id==='mf')saveMov();else if(f.id==='saf')saveSub();else if(f.id==='gf')saveGoal();else if(f.id==='gof')saveGoalForm();else if(f.id==='bf')saveBud();else if(f.id==='wf')welcome();else if(f.id==='af')saveAcct();else if(f.id==='pf')saveParte()}
 function onInput(e){const i=e.target,id=i.id;
-  if(id==='fm'||id==='gm'||id==='si'||id==='gom'||id==='bl'||id==='fp'){const v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;if(id==='fm'){syncAmt('fm','amtm');fmWarn('');syncComp()}if(id==='fp'){fmWarn('');syncComp()}if(id==='gm')syncAmt('gm','gamtm');if(id==='gom')syncAmt('gom','goamtm');if(id==='bl'&&$('#bamtm'))syncAmt('bl','bamtm')}
+  if(id==='fm'||id==='gm'||id==='si'||id==='gom'||id==='bl'||id==='fp'||id==='pp'){const v=i.value.replace(/[^\d.,]/g,'');if(v!==i.value)i.value=v;if(id==='fm'){syncAmt('fm','amtm');fmWarn('');syncComp()}if(id==='fp'){fmWarn('');syncComp()}if(id==='pp')partePinta();if(id==='gm')syncAmt('gm','gamtm');if(id==='gom')syncAmt('gom','goamtm');if(id==='bl'&&$('#bamtm'))syncAmt('bl','bamtm')}
   else if(id==='am'){const v=i.value.replace(/[^\d.,-]/g,'').replace(/(?!^)-/g,'');if(v!==i.value)i.value=v;syncAmt('am','aamtm');acctDiff()}
-  else if(id==='fc'){syncChips();fmWarn('')}else if(id==='fs')syncSug();else if(id==='bc')budHint();else if(id==='sd'){const v=i.value.replace(/\D/g,'').slice(0,2);if(v!==i.value)i.value=v;subNote()}}
+  else if(id==='fc'){syncChips();fmWarn('')}else if(id==='fs'){syncSug();syncBiz()}else if(id==='fn')syncBiz();else if(id==='bc')budHint();else if(id==='sd'){const v=i.value.replace(/\D/g,'').slice(0,2);if(v!==i.value)i.value=v;subNote()}}
 function onKey(e){
   if(!$('#lk').hidden){if(/^\d$/.test(e.key))key(e.key);else if(e.key==='Backspace')key('⌫');return}
   if(!$('#wr').hidden){if((e.key===' '||e.key==='Enter')&&e.target.closest&&e.target.closest('#wr button'))return;if(e.key==='Escape')wClose();else if(e.key==='ArrowRight'||e.key===' '){e.preventDefault();wShow(wi+1)}else if(e.key==='ArrowLeft')wShow(wi-1);return}
