@@ -38,11 +38,10 @@ if(!('switch' in HTMLInputElement.prototype))document.documentElement.classList.
   --sat:env(safe-area-inset-top,0px);--sab:env(safe-area-inset-bottom,0px);
   --cab:calc(var(--sat) + 8px);--pab:max(calc(var(--sab) - 12px),12px);--pie:calc(66px + var(--pab) + 22px);
   color-scheme:light;
-  /* muelles como los de iOS (respuesta y amortiguación); sin soporte de linear(), curvas parecidas */
-  --sp:cubic-bezier(.2,.9,.25,1);--spb:cubic-bezier(.34,1.45,.5,1);--sps:cubic-bezier(.25,.8,.25,1);
+  /* los muelles de la app, en curvas que Safari mueve por la gráfica (con linear() no puede: los redibuja él en cada fotograma). Los que tienen que ser exactos o rebotar van en app.js, punto a punto */
+  --sp:cubic-bezier(.37,.64,.04,1);--spb:cubic-bezier(.34,.9,0,1.2);--sps:cubic-bezier(.275,.39,.065,1);
   --spd:0.53s;--spbd:0.6s;--spsd:0.61s;
 }
-@supports (transition-timing-function:linear(0,1)){:root{--sp:linear(0,0.018,0.064,0.128,0.202,0.282,0.363,0.442,0.517,0.586,0.649,0.705,0.755,0.799,0.837,0.869,0.896,0.919,0.938,0.954,0.966,0.976,0.984,0.99,0.995,0.999,1.001,1.003,1.004,1.005,1.005,1.005,1.005,1.005,1.004,1.004,1.004,1.003,1.003,1.002,1);--spb:linear(0,0.027,0.098,0.197,0.312,0.432,0.551,0.661,0.76,0.846,0.917,0.973,1.016,1.047,1.068,1.079,1.083,1.082,1.077,1.069,1.06,1.05,1.04,1.031,1.022,1.015,1.008,1.003,0.999,0.997,0.995,0.994,0.993,0.993,0.993,0.994,0.995,0.996,0.996,0.997,1);--sps:linear(0,0.019,0.068,0.133,0.208,0.285,0.362,0.436,0.504,0.567,0.624,0.675,0.72,0.76,0.795,0.825,0.851,0.874,0.893,0.91,0.924,0.936,0.946,0.955,0.962,0.968,0.973,0.978,0.981,0.985,0.987,0.989,0.991,0.993,0.994,0.995,0.996,0.996,0.997,0.998,1)}}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0e0e0f;--surface:#181817;--surface-2:#232221;--ink:#f3f1ec;--ink-2:#cfcac0;--mut:#a29d93;--line:#2b2a28;--in:#93c7a3;--out:#f08a7c;--warn:#f0a256;--accent:#dcb764;--onink:#141310;--ok:#5e9a71;--gold:#dcb764;--entra:#3f7050;--card:#1b1b1a;--lin:rgba(255,255,255,.07);--pista:rgba(255,255,255,.105);--pista2:rgba(255,255,255,.045);--sel:rgba(255,255,255,.07);--vid:rgba(255,255,255,.08);--sua:#d6d1c7;--av:#6b665d;--cta:rgba(255,255,255,.115);--ctn:#d6d1c7;--sg:#f3f1ec;--sgt:#1b1a17;--shadow:none;--cb:#232221;--scrim:rgba(0,0,0,.6);--sheet:#181817;--tbtn:#8a6413;color-scheme:dark;--glass:rgba(27,27,26,.9);--glass-edge:rgba(255,255,255,.09);--tind:rgba(255,255,255,.075);--cd3:#fff;--cd4:#141310;--tb:22%;--tt:80%;--tm:#fff;--cj:rgba(255,252,244,.052);--oro:linear-gradient(90deg,#c4933e,#ecca7e);--ga:.31;--sanT:#40361f;--sanB:#1d1a13;--sanG:#e0b95f;--mesT:#233c30;--mesB:#151d19;--mesG:#7cc99a;--graT:#302e28;--graB:#1a1917;--graG:#d3c5a1;}}
 :root[data-theme=dark]{--bg:#0e0e0f;--surface:#181817;--surface-2:#232221;--ink:#f3f1ec;--ink-2:#cfcac0;--mut:#a29d93;--line:#2b2a28;--in:#93c7a3;--out:#f08a7c;--warn:#f0a256;--accent:#dcb764;--onink:#141310;--ok:#5e9a71;--gold:#dcb764;--entra:#3f7050;--card:#1b1b1a;--lin:rgba(255,255,255,.07);--pista:rgba(255,255,255,.105);--pista2:rgba(255,255,255,.045);--sel:rgba(255,255,255,.07);--vid:rgba(255,255,255,.08);--sua:#d6d1c7;--av:#6b665d;--cta:rgba(255,255,255,.115);--ctn:#d6d1c7;--sg:#f3f1ec;--sgt:#1b1a17;--shadow:none;--cb:#232221;--scrim:rgba(0,0,0,.6);--sheet:#181817;--tbtn:#8a6413;color-scheme:dark;--glass:rgba(27,27,26,.9);--glass-edge:rgba(255,255,255,.09);--tind:rgba(255,255,255,.075);--cd3:#fff;--cd4:#141310;--tb:22%;--tt:80%;--tm:#fff;--cj:rgba(255,252,244,.052);--oro:linear-gradient(90deg,#c4933e,#ecca7e);--ga:.31;--sanT:#40361f;--sanB:#1d1a13;--sanG:#e0b95f;--mesT:#233c30;--mesB:#151d19;--mesG:#7cc99a;--graT:#302e28;--graB:#1a1917;--graG:#d3c5a1;}
 
@@ -74,7 +73,8 @@ i,em{font-style:normal}
 /* ---------- estructura ---------- */
 .app{min-height:100vh;min-height:100dvh}
 .side{display:none}
-main{position:relative;isolation:isolate;min-width:0;padding:0 12px calc(var(--pie) + 24px)}
+/* recortado a los lados: si una pestaña o un mes se desliza hacia fuera, la página no se ensancha (y la barra de abajo no se va de su sitio) */
+main{position:relative;isolation:isolate;min-width:0;padding:0 12px calc(var(--pie) + 24px);overflow-x:clip}
 /* el fondo: un degradado con el color de la cuenta y su luz en la esquina, como la tarjeta grande de la 3.3. Sin dibujos ni líneas */
 .fondos{position:fixed;top:0;left:0;right:0;height:640px;z-index:-1;pointer-events:none;overflow:hidden}
 .fo{position:absolute;inset:0;overflow:hidden;opacity:0;visibility:hidden;transition:opacity .38s ease,visibility 0s .38s;background:linear-gradient(to bottom,var(--t),var(--b) 46%,var(--bg) 84%)}
@@ -113,6 +113,8 @@ button.pas::before{content:"";position:absolute;inset:-6px 0}
 .pseg{display:flex;min-width:0;padding:3px;border-radius:22px;background:var(--vid)}
 .pseg button{height:38px;padding:0 14px;border-radius:19px;font-size:min(calc(var(--u)*14.5/17),16.5px);font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
 .pseg button.on{background:var(--sg);color:var(--sgt)}
+/* la pastilla, aparte mientras se desliza de una parte a otra */
+.pseg.dz{position:relative}.pseg.dz button{position:relative;z-index:1}.pseg.dz button.on{background:none}.pil{position:absolute;z-index:0;border-radius:19px;background:var(--sg)}#v-analisis:not(.sale){position:relative}
 /* tarjetas: lisas, sin borde ni sombra */
 .cj{display:block;width:100%;min-width:0;margin-top:10px;padding:16px 18px;border-radius:22px;background:var(--cj);text-align:left;color:inherit}
 .cj1{padding:5px 18px}
@@ -131,26 +133,36 @@ button.cj .row{width:100%;margin:0;padding-left:0;padding-right:0}
 .bar i{display:block;height:100%;border-radius:3px;transform-origin:left;transition:width .45s var(--sp)}
 .bar.b2,.bar.b3{display:flex;gap:2px;height:6px;border-radius:3px;margin-top:10px}.bar.b2 i,.bar.b3 i{border-radius:0}.bar.b2 i:first-child,.bar.b3 i:first-child{border-top-left-radius:3px;border-bottom-left-radius:3px}.bar.b2 i:last-child,.bar.b3 i:last-child{border-top-right-radius:3px;border-bottom-right-radius:3px}
 .bar.b3{height:8px;border-radius:4px;margin:12px 0 0}
-.enter .bar i{animation:grow .8s var(--sp) both}
 
 /* los iconos de los botones, con el trazo algo más fino */
 .rd svg,.ac svg,.tab svg,.nav-i svg{stroke-width:1.75}
 
 /* barra de pestañas y botón de apuntar */
 .velo{position:fixed;z-index:38;left:0;right:0;bottom:0;height:calc(var(--pab) + 104px);pointer-events:none;background:linear-gradient(to top,var(--bg) calc(var(--pab) + 40px),color-mix(in srgb,var(--bg) 90%,transparent) calc(var(--pab) + 54px),color-mix(in srgb,var(--bg) 58%,transparent) calc(var(--pab) + 72px),color-mix(in srgb,var(--bg) 22%,transparent) calc(var(--pab) + 89px),color-mix(in srgb,var(--bg) 0%,transparent))}
-.tabbar{position:fixed;z-index:40;left:12px;right:84px;bottom:var(--pab);height:66px;padding:6px;border-radius:33px;display:grid;grid-template-columns:64fr 84fr 64fr 70fr;align-items:stretch;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);
-  box-shadow:inset 0 0 0 .5px var(--glass-edge);transition:height .45s var(--sp),right .45s var(--sp),transform var(--spd) var(--sp)}
-.tind{position:absolute;top:6px;bottom:6px;left:calc(6px + (100% - 12px)*var(--tx,0));width:calc((100% - 12px)*var(--tw,.227));border-radius:27px;background:var(--tind);transition:left var(--spbd) var(--spb),width var(--spd) var(--sp)}
+.tabbar{position:fixed;z-index:40;left:12px;right:84px;bottom:var(--pab);height:66px;padding:6px;border-radius:33px;display:grid;grid-template-columns:64fr 84fr 64fr 70fr;align-items:stretch;transition:transform var(--spd) var(--sp)}
+/* el cristal, la pastilla y el círculo del + son piezas aparte: se colocan ya donde acaban y app.js las mueve desde donde estaban */
+.tbg{position:absolute;inset:0;border-radius:inherit;background:var(--glass);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);box-shadow:inset 0 0 0 .5px var(--glass-edge)}
+.tind{position:absolute;top:6px;bottom:6px;left:calc(6px + (100% - 12px)*var(--tx,0));width:calc((100% - 12px)*var(--tw,.227));border-radius:27px;background:var(--tind)}
 .tab{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;justify-content:center;min-width:0;border-radius:27px;color:var(--mut);text-align:center;transition:color .2s}
-.tab span{display:block;max-width:100%;max-height:15px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;white-space:nowrap;transition:opacity .25s,max-height .45s var(--sp),margin .45s var(--sp)}
+.tab span{display:block;max-width:100%;max-height:15px;margin-top:3px;font-size:11px;line-height:14px;font-weight:500;white-space:nowrap;transition:opacity .25s}
 .tab.on{color:var(--accent)}.tab.on span{font-weight:600}
 .tab svg{transition:transform var(--spbd) var(--spb)}
 .tab:active svg{transform:scale(.84);transition:transform .08s ease-out}
 .tabbar.min{height:52px;right:72px}
 .tabbar.min .tab span{opacity:0;max-height:0;margin-top:0}
-.fab{position:fixed;z-index:40;right:12px;bottom:calc(var(--pab) + 2px);width:62px;height:62px;border-radius:50%;display:grid;place-items:center;background:var(--ink);color:var(--bg);transition:transform var(--spbd) var(--spb),width .45s var(--sp),height .45s var(--sp)}
+.fab{position:fixed;z-index:40;right:12px;bottom:calc(var(--pab) + 2px);width:62px;height:62px;border-radius:50%;display:grid;place-items:center;color:var(--bg);transition:transform var(--spbd) var(--spb)}
+.fbg{position:absolute;inset:0;border-radius:50%;background:var(--ink)}.fab svg{position:relative}
 .fab:active{transform:scale(.88);transition:transform .08s ease-out}
 .fab.min{width:52px;height:52px;bottom:var(--pab)}
+
+/* las pestañas que no se ven siguen montadas. Donde el navegador sabe, además se quedan ya colocadas (el iPhone va igual de deprisa sin eso) */
+@supports (content-visibility:hidden) and (not (-webkit-touch-callout:none)){@media (max-width:899px){
+  .view[hidden]{display:block!important;position:absolute;top:0;left:12px;right:12px;content-visibility:hidden;pointer-events:none}
+  #v-inicio[hidden]{display:flex!important;left:0;right:0;height:100vh!important;height:100dvh!important}
+}}
+
+/* la pestaña que se está yendo: pintada donde estaba, por debajo de la nueva. Que no se pueda tocar lo mira onClick: hacerlo aquí obligaría a recalcular todo lo que lleva dentro */
+.view.sale{position:absolute;left:12px;right:12px;z-index:0}body:not(.pc) #v-inicio.sale{left:0;right:0;height:100vh;height:100dvh}
 
 /* ---------- Inicio: cuatro cuentas que se deslizan ---------- */
 body[data-en=inicio]:not(.pc) main{height:100vh;height:100dvh;padding:0;overflow:hidden}
@@ -162,6 +174,11 @@ body:not(.pc) #v-inicio{height:100%;display:flex;flex-direction:column}
 .ctb span{max-width:150px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .ctb svg{margin-right:-3px;opacity:.5;transition:opacity .22s ease}
 .ctb[aria-pressed=true]{background:var(--cta);color:var(--ink)}.ctb[aria-pressed=true] svg{opacity:1}
+/* con «las cuentas siguen al dedo»: el nombre marcado se ve por un hueco que se desliza (.ctp), y la luz de cada tarjeta va aparte (.luz) para poder moverla. En reposo, igual que sin él */
+.cts{position:relative}.sig .ctb{background:none!important;color:var(--ctn)!important}.sig .ctb svg{opacity:.5!important}
+.ctp{position:absolute;left:0;pointer-events:none;overflow:hidden}.ctp i{position:absolute;inset:0;overflow:hidden;border-radius:18px}.ctp i i{background:var(--cta)}.ctp span{position:absolute;left:0;top:0;bottom:0;color:var(--ink)}
+.ctp b{position:absolute;top:0;bottom:0;padding:0 9px;display:inline-flex;align-items:center;justify-content:center;gap:3px;font-size:min(calc(var(--u)*14.5/17),18px);font-weight:600;white-space:nowrap}.ctp b span{position:static;max-width:150px;overflow:hidden;text-overflow:ellipsis}.ctp b svg{margin-right:-3px}
+.hero.lz::before{content:none}.luz{position:absolute;z-index:-1;top:0;bottom:0;left:-100%;right:-100%;opacity:var(--l,.46);background:radial-gradient(calc(92%/3) 128% at calc(200%/3) 0%,var(--g),color-mix(in srgb,var(--g) 82%,transparent) 14%,color-mix(in srgb,var(--g) 56%,transparent) 32%,color-mix(in srgb,var(--g) 27%,transparent) 56%,color-mix(in srgb,var(--g) 8%,transparent) 80%,transparent)}
 .car{flex:1;min-height:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;overscroll-behavior-x:contain;-webkit-mask-image:linear-gradient(to bottom,transparent,#000 12px);mask-image:linear-gradient(to bottom,transparent,#000 12px)}
 .pg{flex:none;width:100%;height:100%;overflow-x:hidden;overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-align:center;scroll-snap-stop:always;scrollbar-width:none;padding:0 12px calc(var(--pie) + 22px)}
 .pg>*{max-width:560px;margin-left:auto;margin-right:auto}
@@ -214,7 +231,6 @@ body:not(.pc) #v-inicio{height:100%;display:flex;flex-direction:column}
 .hut small{font-size:min(calc(var(--u)*14/17),17px);line-height:1.28;color:#ece7db}
 .hub{margin-top:auto;height:6px;border-radius:3px;background:rgba(255,255,255,.28);overflow:hidden}
 .hub i{display:block;height:100%;border-radius:3px;background:#fff;transform-origin:left}
-.enter .hub i{animation:grow .8s var(--sp) both}
 /* en Planes van en fila y se deslizan de lado */
 .huz{gap:10px;margin:0 -12px;padding:0 12px}
 .huz .huc{flex:none;width:262px;height:146px}.huz .huc:only-child{width:100%}
@@ -237,7 +253,6 @@ body.sc .mvh::before,body.sc .mvg{opacity:1}
 .mc{flex:0 0 calc((100% - 20px)/6);min-width:0;height:92px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:5px;color:var(--sua);text-align:center}
 .mc b,.mc span{font-size:13px;line-height:16px;font-weight:500;white-space:nowrap}.mc span{font-size:13.5px;line-height:17px}
 .mc i{width:26px;border-radius:7px;background:color-mix(in srgb,var(--ink) 14%,transparent);transform-origin:bottom}
-.enter .mc i{animation:barup .7s var(--spb) both}
 .mc[aria-pressed=true]{color:var(--ink)}.mc[aria-pressed=true] b,.mc[aria-pressed=true] span{font-weight:600}.mc[aria-pressed=true] i{background:linear-gradient(to top,#c4933e,#ecca7e)}
 .mc:disabled{opacity:.45}
 .fils{gap:6px;margin:16px -12px 0;padding:0 12px}
@@ -248,6 +263,8 @@ body.sc .mvh::before,body.sc .mvg{opacity:1}
 .day>span{font-size:calc(var(--u)*13.5/17);color:var(--mut);white-space:nowrap}
 .dia .day{position:sticky;top:var(--dy);z-index:16}
 .dia .cj{margin-top:0;padding-left:16px;padding-right:16px}
+/* mientras la lista se recoloca: las copias de lo que se va (.ido) y el fondo de una tarjeta que cambia de alto (.fcj), aparte para poder estirarlo */
+#mvl{position:relative}.ido{position:absolute;inset:0;pointer-events:none}.ido .dia .day{position:static}.cj.est{position:relative;background:none}.fcj{position:absolute;inset:0;border-radius:inherit;background:var(--cj);transform-origin:0 0;z-index:-1}.cj.est{isolation:isolate}
 
 /* ---------- listas ---------- */
 .list{display:flex;flex-direction:column}
@@ -310,15 +327,16 @@ button.pld{border-radius:0 0 14px 14px}
 .hw-ring>svg{display:block;transform:rotate(-90deg);overflow:visible}
 .hw-ring circle{fill:none}
 .hw-ring .g0{stroke:var(--pista)}
-.hw-ring .gv{stroke-linecap:round;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.hw-ring .gv{stroke-linecap:round}
 .hw-ring .gt{stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;opacity:.5}
 .hw-ri{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.15;color:var(--ink)}
 .hw-ri b{font-size:18px;font-weight:600;letter-spacing:-.02em}
 .hw-ri small{font-size:11.5px;color:var(--mut)}
 /* las animaciones dicen siempre dónde acaban: si no, al abrir una ficha Safari las deja congeladas en el principio y la pieza no se ve */
-@keyframes hwr{from{stroke-dasharray:0 var(--rc)}to{stroke-dasharray:var(--dd)}}
-.enter .hw-ring .gv{animation:hwr .95s .08s var(--sp) backwards}
-.noanim .hw-ring .gv{animation:none}
+/* mientras se llenan, los sustituyen dos medias lunas que giran detrás de dos ventanas (y sus dos puntas): son piezas ya dibujadas. Al acabar queda el de siempre */
+.gira .gv{visibility:hidden}.aro,.aro b,.aro i{position:absolute;inset:0}.aro i{overflow:hidden}.aro .d{left:calc(50% - .5px)}.aro .z{right:calc(50% - .5px)}
+.aro i b{width:calc(var(--s)/2);border:var(--w) solid currentColor}.aro .d b{left:calc(.5px - var(--s)/2);right:auto;border-right:0;border-radius:var(--s) 0 0 var(--s);transform-origin:100% 50%}.aro .z b{left:auto;right:calc(.5px - var(--s)/2);border-left:0;border-radius:0 var(--s) var(--s) 0;transform-origin:0 50%}
+.aro .p::after{content:"";position:absolute;top:0;left:calc(50% - var(--w)/2);width:var(--w);height:var(--w);border-radius:50%;background:currentColor}
 
 /* ---------- Análisis ---------- */
 .ahd{justify-content:space-between}
@@ -337,8 +355,8 @@ button.pld{border-radius:0 0 14px 14px}
 .cT,.cb,.cx{font-size:13px;font-variant-numeric:tabular-nums}.cT{fill:color-mix(in srgb,var(--accent) 84%,var(--ink));font-weight:600}.cb{fill:var(--sua)}.cx{fill:var(--mut)}
 .cC{fill:var(--gold);transition:opacity .15s}.cC.men{fill:var(--out)}.cC.no{opacity:.35}.mini .cx{font-size:11.5px}
 .cuv{height:100%;display:grid;place-items:center;color:var(--mut)}
-.enter .curva svg,.enter .mini svg{animation:reveal .85s .05s cubic-bezier(.4,0,.2,1) both}
-@keyframes reveal{from{clip-path:inset(-6px 100% -6px -6px)}to{clip-path:inset(-6px -6px -6px -6px)}}
+/* la ventana por la que la curva aparece de izquierda a derecha: solo recorta mientras se mueve (app.js) */
+.rv{height:100%}[data-k=cum]>svg,[data-k=cum]>.rv{position:absolute;inset:0}
 .pila{display:flex;gap:2px;height:8px;border-radius:4px;overflow:hidden;margin-bottom:8px}.pila i{min-width:3px}
 [data-w=cats],[data-w=bruto]{padding:16px 18px 4px}[data-w=bruto] .ch{margin-bottom:2px}
 .ch{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:30px;margin-bottom:10px}
@@ -355,9 +373,7 @@ button.pld{border-radius:0 0 14px 14px}
 .bsel{fill:var(--pista)}
 .vbar{transform-box:fill-box;transform-origin:bottom;animation:barup .75s var(--spb) both}
 @keyframes barup{from{transform:scaleY(0)}to{transform:none}}
-.draw{stroke-dasharray:1;stroke-dashoffset:1;animation:draw 1.1s cubic-bezier(.4,0,.2,1) forwards}
-@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
-.fadein{animation:fi .8s .3s both}@keyframes fi{from{opacity:0}to{opacity:1}}
+@keyframes fi{from{opacity:0}to{opacity:1}}
 .cur{stroke:var(--mut);stroke-width:1;stroke-dasharray:3 3;opacity:0;transition:opacity .15s}
 .cdot{fill:var(--surface);stroke-width:2.5;opacity:0;transition:opacity .15s}
 .chart.hv .cur,.chart.hv .cdot{opacity:1}
@@ -391,7 +407,7 @@ button.pld{border-radius:0 0 14px 14px}
 .stats>div>span{display:block;font-size:calc(var(--u)*12.5/17);color:var(--mut);font-weight:500}
 .stats b{display:block;font-size:calc(var(--u)*16.5/17);font-weight:600;letter-spacing:-.015em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .stats small{display:block;font-size:calc(var(--u)*12/17);color:var(--mut);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.stats small.wrap{white-space:normal;line-height:1.35}
-.stats.s3{grid-template-columns:repeat(3,1fr)}.stats.s3+.list{margin-top:8px}
+.stats.s3{grid-template-columns:repeat(3,1fr)}.stats.s3 b.larg{font-size:calc(var(--u)*14.2/17)}.stats.s3+.list{margin-top:8px}
 /* letra grande y pantalla estrecha (nunca con el tamaño normal): cada cifra en su fila, entera */
 @container (max-width:20em){.stats>div{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:baseline;column-gap:12px}
   .stats>div>b{grid-column:2;grid-row:1;text-align:right}.stats>div>small{grid-column:1/-1}}
@@ -463,6 +479,8 @@ label.srow{cursor:pointer}
 .sh.open #shc,.sh.open #grab,.sh.open .scrim{visibility:visible}
 .scrim{position:absolute;inset:0;background:var(--scrim);opacity:0;transition:opacity .35s}
 .sh.open .scrim{opacity:1}
+/* las dos ventanas por las que una ficha crece desde su fila (y vuelve a ella): solo recortan mientras se mueve */
+.cla,.clb,.cli{position:absolute;inset:-20px;pointer-events:none}.clb{inset:0}.cli{inset:20px}.panel{pointer-events:auto}.zo .cla,.zo .clb{overflow:hidden;border-radius:var(--zr,18px)}
 .panel{position:absolute;left:0;right:0;bottom:0;max-height:calc(100% - var(--sat) - 26px);overflow-y:auto;overscroll-behavior:contain;background:var(--sheet);border-radius:28px 28px 0 0;padding:6px 20px calc(var(--sab) + 22px);transform:translateY(105%);transition:transform var(--spd) var(--sp)}
 .sh.open .panel{transform:none}
 .panel.drag{transition:none}
@@ -521,7 +539,7 @@ label.srow{cursor:pointer}
 .gring svg{transform:rotate(-90deg)}
 .gring circle{fill:none}
 .gring .g0{stroke:var(--pista)}
-.gring .gv{stroke:var(--gold);stroke-linecap:round;transition:stroke-dasharray 1s cubic-bezier(.2,.8,.2,1)}
+.gring .gv{stroke:var(--gold);stroke-linecap:round}
 .gring b{position:absolute;inset:0;display:grid;place-items:center;font-size:11.5px;font-weight:600}
 .gring.lg b{font-size:17px}
 
@@ -540,7 +558,11 @@ label.srow{cursor:pointer}
 .halo{position:absolute;inset:0;background:var(--t);transition:background-color .42s ease;-webkit-mask-image:linear-gradient(to bottom,#000,transparent);mask-image:linear-gradient(to bottom,#000,transparent)}
 .fi,.apu{position:relative}
 .fih{min-height:52px}
-.fic{margin-top:-4px;text-align:center}
+.fic{position:relative;z-index:1;margin-top:-4px;text-align:center}
+/* lo de la fila que se funde con lo de la ficha mientras viaja, y el fondo de la ficha, que se enciende y se apaga aparte */
+.fan{position:absolute;left:0;top:0;transform-origin:0 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;pointer-events:none}.dob{position:absolute!important;z-index:1;left:0;top:0;margin:0!important;transform-origin:0 0;pointer-events:none}.tapa{position:absolute;z-index:-1;left:0;right:0;top:0;height:calc(100vh + 100px);pointer-events:none}.vj .panel{background:none;isolation:isolate}.vj .panel:not(.full){border-radius:0}.vj .panel:not(.full) .tapa{border-radius:28px 28px 0 0}
+/* Apuntar, al salir del botón: el color y el dibujo del botón por encima, que se apagan; y las esquinas del hueco, redondas como él. Al irse, deja tocar lo de debajo */
+.gota{position:absolute;inset:0;z-index:9;pointer-events:none}.gt.zo .cla,.gt.zo .clb{border-radius:31px}.sh.cer,.sh.cer .panel{pointer-events:none}.vj .fic,.vj .shh,.vj .fi>.hd{position:relative;z-index:2}
 .fic h3{margin-top:13px;font-size:calc(var(--u)*18/17);line-height:1.25;font-weight:600;letter-spacing:-.012em;text-wrap:balance}
 .fic .big{margin-top:1px;font-size:52px}
 .fis{font-size:calc(var(--u)*15/17);line-height:1.33;color:var(--sua);text-wrap:balance}
@@ -572,6 +594,7 @@ label.srow{cursor:pointer}
 .amv{position:relative;min-width:220px;text-align:center}
 .fra{display:inline-block}.fra+.fra{margin-left:9px}
 .amv p{font-size:70px;line-height:80px;font-weight:620;letter-spacing:-.045em;white-space:nowrap}.amv p.larg{font-size:56px}
+x-cf{display:inline-block;white-space:pre}.amv p{position:relative}.ide{position:absolute;pointer-events:none;white-space:pre}.ide::after{content:attr(data-c)}
 .amv small{font-size:37px;letter-spacing:-.025em;color:color-mix(in srgb,currentColor 80%,transparent)}.amv p.larg small{font-size:31px}
 .amv p.vac{opacity:.42}.amv.rf p{color:var(--in)}
 .amv input{position:absolute;inset:0;width:100%;height:100%;border:0;background:none;color:transparent;caret-color:transparent;opacity:0;font-size:16px;text-align:center;pointer-events:none}
@@ -690,11 +713,6 @@ body.priv .chart:not(.mini),body.priv .mbw{filter:blur(8px)}
 /* al entrar en una pestaña, las tarjetas suben; al refrescar los datos, no se mueve nada */
 @keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
 @keyframes grow{from{transform:scaleX(0)}to{transform:none}}
-.enter .pg[data-on]>*,.enter#v-planes>*,.enter#v-analisis>*,.enter#v-movs .dia:nth-child(-n+4),.enter .pcc>*,.enter .col>*{animation:rise var(--spd) var(--sp) both}
-.enter .pg[data-on]>:nth-child(2),.enter#v-planes>:nth-child(2),.enter .pcc>:nth-child(2),.enter#v-movs .dia:nth-child(2){animation-delay:.04s}.enter .pg[data-on]>:nth-child(3),.enter#v-planes>:nth-child(3),.enter .pcc>:nth-child(3),.enter#v-movs .dia:nth-child(3){animation-delay:.08s}.enter .pg[data-on]>:nth-child(n+4),.enter#v-planes>:nth-child(n+4),.enter .pcc>:nth-child(4),.enter#v-movs .dia:nth-child(4){animation-delay:.12s}
-.enter#v-planes>.hd,.enter#v-analisis>.hd{animation:none}
-.noanim .bar i,.noanim .draw,.noanim .fadein,.noanim .mbc i,.noanim .hub i,.noanim .mc i,.noanim .chart svg{animation:none!important}
-.noanim .draw{stroke-dashoffset:0}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- ajustes finos ---------- */
@@ -1002,16 +1020,16 @@ x-dg::after{content:"0\A 1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;posi
   </main>
   <i class="velo" aria-hidden="true"></i>
   <nav class="tabbar" aria-label="Secciones">
-    <span class="tind" aria-hidden="true"></span>
+    <i class="tbg" aria-hidden="true"></i><span class="tind" aria-hidden="true"></span>
     <button class="tab" data-tab="inicio"><i data-i="home" data-s="23"></i><span>Inicio</span></button>
     <button class="tab" data-tab="movs"><i data-i="list" data-s="23"></i><span>Movimientos</span></button>
     <button class="tab" data-tab="planes"><i data-i="target" data-s="23"></i><span>Planes</span></button>
     <button class="tab" data-tab="analisis"><i data-i="chart" data-s="23"></i><span>Análisis</span></button>
   </nav>
-  <button class="tab-add fab only-m" data-act="add" aria-label="Nuevo movimiento"><i data-i="plus" data-s="26" data-w="2.4"></i></button>
+  <button class="tab-add fab only-m" data-act="add" aria-label="Nuevo movimiento"><i class="fbg" aria-hidden="true"></i><i data-i="plus" data-s="26" data-w="2.4"></i></button>
 </div>
 
-<div class="sh" id="sh"><div class="scrim" data-act="close"></div><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sht" tabindex="-1"><div class="grab" id="grab"></div><div id="shc"></div></div></div>
+<div class="sh" id="sh"><div class="scrim" data-act="close"></div><div class="cla" id="cla"><div class="clb"><div class="clb"><div class="clb"><div class="cli"><div class="panel" id="panel" role="dialog" aria-modal="true" aria-labelledby="sht" tabindex="-1"><div class="grab" id="grab"></div><div id="shc"></div></div></div></div></div></div></div></div>
 <div id="wr" class="wr" hidden><div class="wbar" id="wbar"></div><button class="wx" data-x aria-label="Cerrar resumen"><i data-i="x" data-s="22" data-w="2.2"></i></button><div class="ws" id="ws" aria-live="polite"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="ptr" id="ptr" aria-hidden="true"><i data-i="refresh" data-s="20"></i></div>
@@ -1032,7 +1050,7 @@ const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelecto
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(_){return d}},
   set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(_){return false}},
   del(k){try{localStorage.removeItem(k)}catch(_){}}};
-const VER='4.5';
+const VER='4.6';
 const NF=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',useGrouping:'always'});
 const NF0=new Intl.NumberFormat('es-ES',{style:'currency',currency:'EUR',minimumFractionDigits:0,maximumFractionDigits:0,useGrouping:'always'});
 const NFC0=new Intl.NumberFormat('es-ES',{notation:'compact',maximumFractionDigits:1}),NFC={format:n=>NFC0.format(n).replace('-','−')};
@@ -1058,6 +1076,25 @@ const RM=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const FINE=()=>matchMedia('(hover: hover) and (pointer: fine)').matches;
 /* curva de muelle para animaciones hechas desde JS (la misma que usa el CSS) */
 const EZ=k=>getComputedStyle(document.documentElement).getPropertyValue('--'+k).trim()||'ease-out';
+/* los tres muelles de la app: rapidez, amortiguación (1 no rebota) y lo que duran. Se escriben punto a punto, con pasos rectos: es lo único que Safari mueve por la gráfica,
+   sin contar con el procesador, y así no se traban aunque la app esté ocupada */
+const MU={sp:[15.1,.86,530],spb:[16.4,.62,600],sps:[13.9,1,610]};
+/* por dónde va, a los t ms, algo que sale de a hacia b con velocidad v (por ms) */
+const resorte=([w,z],a,b,v,t)=>{const d=a-b,k=w/1000;if(z>=1)return b+(d+(v+k*d)*t)*Math.exp(-k*t);const q=k*Math.sqrt(1-z*z);return b+Math.exp(-z*k*t)*(d*Math.cos(q*t)+(v+z*k*d)/q*Math.sin(q*t))};
+/* cuánto se ha recorrido (de 0 a 1) en cada paso, si dura ms */
+const PAS={},pasos=(mu,ms=MU[mu][2],cada=16)=>PAS[mu+ms+'/'+cada]||(PAS[mu+ms+'/'+cada]=Array.from({length:Math.max(8,Math.round(ms/cada))+1},(_,i,)=>i).map((i,_,L)=>i===L.length-1?1:resorte(MU[mu],0,1,0,i/(L.length-1)*MU[mu][2])));
+/* una pieza que se ve ir desde «de» (o desde donde esté, con la velocidad que lleve) hasta su sitio. x, y: puntos; sx, sy: escala. mu: [muelle del desplazamiento, muelle de la escala] */
+const SPB='cubic-bezier(.37,.64,.04,1)',QUIETA={x:0,y:0,sx:1,sy:1},dondeV=e=>{const m=e._m;if(!m||m.an.playState!=='running')return null;const t=Math.max(0,+m.an.currentTime||0),p={},v={};for(const c in QUIETA){p[c]=m.f(c,t);v[c]=(m.f(c,t+4)-p[c])/4}return{p,v}},
+  para=e=>{if(e._m){e._m.an.cancel();e._m=null}},ponT=(p,o)=>`translate(${p.x.toFixed(2)}px,${p.y.toFixed(2)}px)`+(o?'':` scale(${p.sx.toFixed(4)},${p.sy.toFixed(4)})`);
+function llega(e,de,{v={},mu=['sp','sp'],ms}={}){para(e);if(Object.keys(QUIETA).every(c=>Math.abs(de[c]-QUIETA[c])<(c[0]==='s'?.002:.2)))return;
+  const T=ms||Math.max(MU[mu[0]][2],MU[mu[1]][2]),n=Math.round(T/16),corto=mu[0]==='sp'&&Math.abs(de.x)<40&&Math.abs(de.y)<40&&!Object.values(v).some(x=>x),f=(c,t)=>{const M=MU[mu[c[0]==='s'?1:0]];return t>=T?QUIETA[c]:resorte(M,de[c],QUIETA[c],v[c]||0,ms?t*M[2]/ms:t)},rig=de.sx===1&&de.sy===1,K=corto?[{transform:ponT(de,rig),easing:SPB},{transform:ponT(QUIETA,rig)}]:[];
+  if(!corto)for(let i=0;i<=n;i++){const p={};for(const c in QUIETA)p[c]=f(c,i/n*T);K.push({transform:ponT(p,rig)})}e._m={f,an:e.animate(K,{duration:T})};return e._m.an}
+/* cambia algo de golpe (f) y hace que esas piezas se vean ir desde donde estaban. [pieza, 1 si también cambia de tamaño] */
+function recoloca(P,f,o){if(RM()){f();return}const q=P.map(([e])=>dondeV(e));P.forEach(([e])=>para(e));const A=P.map(([e])=>e.getBoundingClientRect());f();
+  const B=P.map(([e])=>e.getBoundingClientRect());P.forEach(([e,t],i)=>{const a=A[i],b=B[i],g=q[i]?q[i].p:QUIETA;if(!a.width&&!t||!b.width&&t)return;
+    llega(e,t?{x:a.left+a.width/2-b.left-b.width/2+g.x,y:a.top+a.height/2-b.top-b.height/2+g.y,sx:a.width/b.width*g.sx,sy:a.height/b.height*g.sy}:{x:a.left-b.left+g.x,y:a.top-b.top+g.y,sx:1,sy:1},Object.assign({v:q[i]?q[i].v:{}},o))})}
+/* lo que se mueve de más (pestañas, fichas que salen de su fila, Apuntar desde el +…) es solo del iPhone y nunca con «Reducir movimiento»: ahí, y en el PC, todo cambia como siempre */
+const conMov=()=>PH()&&!RM(),aca=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const pdt=f=>new Date(f+'T12:00:00');
 const fmtD=(f,o={day:'numeric',month:'short'})=>pdt(f).toLocaleDateString('es-ES',o).replace(',','');
@@ -1203,7 +1240,7 @@ function setData(j){
   D.bud=budOf(j.presupuestos);
   reindex();
 }
-function reindex(){D.R.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.id-b.id);const m=new Map();for(const r of D.R){const k=r.f.slice(0,7);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(r)}D.byM=m;D.fx=null;D.det=new Set(D.R.filter(r=>r.t==='Gasto'&&r.s).map(r=>normc(r.s)));D.ini=iniUso();compIdx()}
+function reindex(){ultJ='';D.R.sort((a,b)=>a.f<b.f?-1:a.f>b.f?1:a.id-b.id);const m=new Map();for(const r of D.R){const k=r.f.slice(0,7);let a=m.get(k);if(!a)m.set(k,a=[]);a.push(r)}D.byM=m;D.fx=null;D.det=new Set(D.R.filter(r=>r.t==='Gasto'&&r.s).map(r=>normc(r.s)));D.ini=iniUso();compIdx()}
 /* el día en que empezaste a apuntar a diario: el primer gasto con otros dos en los 10 días siguientes. Un apunte suelto de antes (un recibo viejo, la nómina del mes anterior) no cuenta como empezar */
 function iniUso(){const g=D.R.filter(r=>r.t==='Gasto');for(let i=0;i+2<g.length;i++)if(ddif(g[i].f,g[i+2].f)<=10)return g[i].f;return D.R.length?D.R[0].f:iso(now)}
 /* gastos compartidos (script v5). Pagas 70 € de una cena y tu parte son 20 €: el gasto queda en 20 € y una fila «Compartido»
@@ -1240,7 +1277,8 @@ const curP=()=>st.V==='m'&&isCurM(st.Y,st.M);
 /* importe para un campo que se edita: 41,20 (con sus céntimos) o 300 (si es redondo) */
 const ed=v=>{v=+v||0;return Number.isInteger(v)?String(v):v.toFixed(2).replace('.',',')};
 const dayN=r=>+r.f.slice(8,10);
-const byNew=(x,y)=>x.f<y.f?1:x.f>y.f?-1:y.id-x.id;
+/* lo último, primero. Lo que se acaba de apuntar aún no tiene fila (su número es negativo): va ya arriba, donde se quedará, y no salta de sitio cuando llegan los datos */
+const ordR=r=>r.id<0?1e15-r.id:r.id,byNew=(x,y)=>x.f<y.f?1:x.f>y.f?-1:ordR(y)-ordR(x);
 const today0=()=>new Date(now.getFullYear(),now.getMonth(),now.getDate());
 /* ¿sirve ese mes para comparar gastos? 0 si es entero; si empezaste a apuntar a mitad (pasado el día 3), ese día; 99 si aún no apuntabas a diario */
 const aMedias=(y,m)=>{const k=keyYM(y,m),i=D.ini.slice(0,7);if(k<i)return 99;const d=+D.ini.slice(8);return k===i&&d>3?d:0};
@@ -1300,7 +1338,7 @@ async function post(d){if(v6()&&!d.rid)d=Object.assign({},d,{rid:uid()});esc_++;
 /* número de una ficha abierta: el mismo mientras no cambies nada (reintentar no repite) y otro si lo cambias; entonces «previo» dice cuál era,
    para corregir aquello si llegó a guardarse en vez de crear otro */
 function conRid(k,d){if(!v6())return d;const s=JSON.stringify(d);if(k.s!==s){if(k.cayo)k.previo=k.rid;k.s=s;k.rid=uid();k.cayo=0}return Object.assign({},d,{rid:k.rid},k.previo?{previo:k.previo}:{})}
-let loading=null;
+let loading=null,ultJ='';   // los últimos datos puestos tal como llegaron. Vacío si la app ha cambiado algo por su cuenta mientras la hoja lo confirma
 async function pide(fresh){const solo=v6(),[j,c]=await Promise.all([api('datos',null,cfg,fresh?'&fresca=1':''),solo?null:api('cuenta').catch(()=>null)]);
   if(!j.r&&!j.registros)throw new Error('El script no tiene la acción "datos". Publica una nueva versión.');
   /* con el script v6 el saldo viene en la misma petición (null si no lo has puesto) */
@@ -1311,8 +1349,10 @@ function load(fresh){
   document.body.classList.add('ld');
   loading=(async()=>{try{let j,k=0,e0;
       /* si se ha guardado algo mientras leía, lo leído ya es viejo: se lee otra vez. Y se espera a que acaben de rodar las cifras */
-      do{e0=esc_;j=await pide(fresh);const w=animUntil-Date.now();if(w>0)await wait(Math.min(w,1200))}while(esc_!==e0&&++k<5);
-      LS.set('fin_d',{t:Date.now(),j});const had=!!D;if(esc_===e0||!had)setData(j);else setTimeout(()=>load(),60);last=Date.now();msg.err='';drawMsg();render(!had);return true}
+      do{e0=esc_;j=await pide(fresh);const w=animUntil-performance.now();if(w>0)await wait(Math.min(w,1200));for(let i=0;i<10&&D&&dedo;i++)await wait(120)}while(esc_!==e0&&++k<5);
+      const had=!!D,s=JSON.stringify(j),igual=had&&s===ultJ&&esc_===e0;try{localStorage.setItem('fin_d',`{"t":${Date.now()},"j":${s}}`)}catch(_){}
+      last=Date.now();msg.err='';drawMsg();if(igual&&!alDia())return true;   // lo mismo que ya se ve: no se redibuja nada
+      if(esc_===e0||!had){setData(j);ultJ=s}else setTimeout(()=>load(),60);render(!had);return true}
     catch(x){msg.err=x.message;drawMsg();if(!D)noData();return false}
     finally{document.body.classList.remove('ld');loading=null;updFoot()}})();
   return loading;
@@ -1325,15 +1365,18 @@ const isChg=x=>/registro ha cambiado/i.test(x&&x.message||'');
 /* ---------- utilidades de interfaz ---------- */
 /* cifras que ruedan dígito a dígito, como en Wallet. El texto real sigue en la página (se lee, se copia y se oculta igual) */
 const RV={};let animUntil=0;
-function countTo(id,v,fmt,el=$('#'+id)){if(!el)return;const html=fmt(v),t=document.createElement('template');t.innerHTML=html;
-  const dig=t.content.textContent.replace(/\D/g,''),shape=html.replace(/\d/g,'#'),prev=RV[id];RV[id]={shape,dig};
-  /* mismo formato que antes: rueda desde la cifra anterior; si no, desde cero al entrar (o sin animar al refrescar) */
-  const from=RM()?dig:prev&&prev.shape===shape?prev.dig:document.body.classList.contains('noanim')?dig:'0'.repeat(dig.length);let k=0;
+function countTo(id,v,fmt,el=$('#'+id)){if(!el)return;const html=fmt(v),prev=RV[id];if(el._h===html&&(aparte||prev&&prev.html===html))return;const t=document.createElement('template');t.innerHTML=html;
+  const dig=t.content.textContent.replace(/\D/g,''),shape=html.replace(/\d/g,'#');el._h=html;if(!aparte)RV[id]={shape,dig,html};
+  /* mismo formato que antes: rueda desde la cifra anterior; si no, desde cero al entrar (o sin animar al refrescar). En una pestaña que no se ve, ya puesta: rodará al volver a ella */
+  const from=aparte||RM()?dig:prev&&prev.shape===shape?prev.dig:sinAnim?dig:'0'.repeat(dig.length);let k=0;
   const walk=n=>{for(const c of [...n.childNodes]){if(c.nodeType===3){const f=document.createDocumentFragment();for(const ch of c.textContent){if(ch>='0'&&ch<='9'){const s=document.createElement('x-dg');s.style.setProperty('--d',from[k++]||0);s.textContent=ch;f.appendChild(s)}else f.appendChild(document.createTextNode(ch))}c.replaceWith(f)}else walk(c)}};
   walk(t.content);el.replaceChildren(t.content);
   if(RM()||from===dig)return;
-  const g=[...el.querySelectorAll('x-dg')];void el.offsetWidth;animUntil=Math.max(animUntil,Date.now()+1100);
-  requestAnimationFrame(()=>g.forEach((s,i)=>{s.style.setProperty('--dl',(g.length-1-i)*28+'ms');s.style.setProperty('--d',dig[i])}))}
+  const g=[...el.querySelectorAll('x-dg')];animUntil=Math.max(animUntil,performance.now()+1100);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>g.forEach((s,i)=>{s.style.setProperty('--dl',(g.length-1-i)*28+espR+'ms');s.style.setProperty('--d',dig[i])})))}
+let espR=0;   // lo que esperan a rodar, si lo que las cambia aún está de camino
+/* en las fichas con tres cifras en fila, un importe de más de mil euros va en letra algo menor para que quepa entero */
+const larg=v=>eur(v).length>9?' larg':'';
 const longN=(id,v,n,e=$('#'+id))=>{if(e)e.classList.toggle('long',eur(v).length>n)};
 const an=k=>$(`#v-${st.tab} [data-an=${k}]`);
 const bigFmt=x=>{const s=eur(x),i=s.lastIndexOf(',');return i<0?esc(s):esc(s.slice(0,i))+'<span class="dec">'+esc(s.slice(i))+'</span>'};
@@ -1379,7 +1422,8 @@ let foK='',frS='';
 function fondo(k){if(foK!==k){foK=k;$$('.fo').forEach(e=>e.classList.toggle('on',e.dataset.f===k))}franja()}
 /* la franja de la hora. Con el icono en la pantalla de inicio, iOS la pinta del color que diga la página: se iguala con el borde de arriba de lo que se ve,
    con el de una ficha a pantalla completa o con el negro que hay detrás de las demás fichas (c: un color o el nombre de una variable). Con '' vuelve al de la página */
-function franja(c){if(c!==undefined)frS=c;const e=$('.fo.on'),v=frS&&frS[0]!=='-'?frS:getComputedStyle(!frS&&e||document.documentElement).getPropertyValue(frS||(e?'--t':'--bg')).trim();if(v)$$('meta[name="theme-color"]').forEach(m=>{if(m.content!==v)m.content=v})}
+let FRC={};   // los colores ya mirados (se olvidan al cambiar de claro a oscuro)
+function franja(c){if(c!==undefined)frS=c;const k=frS||'fo:'+foK,e=frS?null:$('.fo.on'),v=frS&&frS[0]!=='-'?frS:FRC[k]||(FRC[k]=getComputedStyle(e||document.documentElement).getPropertyValue(frS||(e?'--t':'--bg')).trim());if(v)$$('meta[name="theme-color"]').forEach(m=>{if(m.content!==v)m.content=v})}
 const fondoDe=()=>fondo(PH()&&(st.tab==='inicio'||st.tab==='analisis')?'':{inicio:'san',movs:'gra',planes:'mes',analisis:'san'}[st.tab]);
 
 /* ---------- piezas del estilo Banco ---------- */
@@ -1398,7 +1442,8 @@ const barH=(p,col)=>`<span class="bar"><i style="width:${(Math.max(0,Math.min(1,
 /* ---------- render ---------- */
 const VIEWS={inicio:vInicio,movs:vMovs,planes:vPlanes,analisis:vAnalisis};
 /* el iPhone y el PC se dibujan distinto: al cruzar el ancho se vuelve a dibujar todo */
-const PH=()=>innerWidth<900;let disp='';
+/* se apunta al cambiar el ancho: preguntárselo al navegador a mitad de un cambio le obliga a recolocar la página entera */
+let estrecha=innerWidth<900,disp='';const PH=()=>estrecha;addEventListener('resize',()=>{estrecha=innerWidth<900});
 function ponDisp(){const d=PH()?'m':'pc';if(d===disp)return false;disp=d;document.body.classList.toggle('pc',d==='pc');$$('.view').forEach(v=>{v.dataset.k=''});colocaQ();return true}
 /* cambia el día con la app abierta (o en segundo plano): «hoy» se pone al día y, si mirabas el mes o el año en curso, pasa al nuevo */
 let dia=iso(now);
@@ -1406,9 +1451,19 @@ function alDia(){const n=new Date(),k=iso(n);if(k===dia){now=n;return false}
   const m=st.V==='m'&&st.Y===+dia.slice(0,4)&&st.M===+dia.slice(5,7),a=st.V==='a'&&st.Y===+dia.slice(0,4);now=n;dia=k;
   if(m){st.Y=n.getFullYear();st.M=n.getMonth()+1}else if(a)st.Y=n.getFullYear();if(m||a)st.lim=80;return true}
 function vigila(){if(!alDia()||!D||$('#app').hidden)return false;render(false);syncDate();load();return true}
-function render(anim=true){alDia();ponDisp();document.body.classList.toggle('noanim',!anim);topbar();fondoDe();
+/* cada pestaña se queda montada y solo se vuelve a dibujar si ha cambiado algo de lo que enseña. «rev» sube con cada cambio (todos acaban en render) y «clave» dice con qué se dibujó:
+   el día, el ancho, el periodo y lo suyo (el filtro, el presupuesto tocado o la parte de Análisis) */
+let rev=0,aparte=false,sinAnim=false;const hecha={},clave=t=>[rev,dia,disp,st.V,st.Y,st.M,t==='movs'?[st.q,st.ft,st.fc,st.lim]:t==='planes'?st.bs:t==='analisis'?st.am:''].join('|');
+function render(anim=true){rev++;pinta(anim);prepara()}
+function pinta(anim){alDia();ponDisp();sinAnim=!anim;topbar();fondoDe();
   if(!D){guardaQ();const v=$('#v-'+st.tab);v.dataset.k='';v.innerHTML='<div class="solo esq"><i class="sk"></i><i class="sk"></i><i class="sk"></i><i class="sk"></i></div>';return}
-  VIEWS[st.tab]();rw=$('#main').clientWidth;charts();updFoot();zkeep()}
+  VIEWS[st.tab]();charts();hecha[st.tab]=clave(st.tab);updFoot();zkeep()}
+/* en los ratos muertos se montan las demás, de una en una: así, la primera vez que vas a una también está lista. Nunca mientras tocas la pantalla o se mueve algo */
+let prT=0,toq=0,dedo=false;const ocupada=()=>dedo||performance.now()-toq<320||performance.now()<animUntil||closing||swiping;
+function prepara(ms=450){clearTimeout(prT);prT=setTimeout(()=>{if(!D||$('#app').hidden)return;const t=TABS.find(x=>x!==st.tab&&hecha[x]!==clave(x));if(!t)return;if(document.hidden||ocupada()){prepara(220);return}monta(t);prepara(90)},ms)}
+function monta(t){const a=st.tab,v=$('#v-'+t);st.tab=t;aparte=true;try{VIEWS[t]();charts()}finally{st.tab=a;aparte=false}hecha[t]=clave(t);void v.offsetHeight}
+/* al volver a una que ya estaba: las cifras que hayan cambiado ruedan y se dibujan las gráficas que no se pudieron dibujar a escondidas */
+function revive(t){if(t==='inicio'){cifrasIni();if(PH()){alinea();sigueCt()}}else if(t==='movs'&&!$('#mvc').dataset.v)colocaMes();charts(1);const c=$(`#v-${t} .chart[data-k=cur]`);if(c){if(st.V==='a')anyoDice();else if(c._cu)curDice(null,CU=c._cu)}updFoot()}
 /* ancho de cada pestaña de la barra: «Movimientos» necesita más que las demás */
 const ANC=[64,84,64,70];
 function topbar(){
@@ -1416,27 +1471,62 @@ function topbar(){
   $('#perT').textContent=a?'Año':cap(MES[st.M-1]);$('#perY').textContent=String(st.Y);
   if(D){const f=firstYM();$('#prev').disabled=a?st.Y<=+f.slice(0,4):keyYM(st.Y,st.M)<=f}else $('#prev').disabled=true;
   $('#next').disabled=a?st.Y>=cy:(st.Y>cy||(st.Y===cy&&st.M>=cm));
-  const i=Math.max(0,TABS.indexOf(st.tab)),T=ANC.reduce((x,y)=>x+y),tb=$('.tabbar').style;tb.setProperty('--tx',String(ANC.slice(0,i).reduce((x,y)=>x+y,0)/T));tb.setProperty('--tw',String(ANC[i]/T));
-  $$('[data-tab]').forEach(b=>{const on=b.dataset.tab===st.tab;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
-  $$('.ojo').forEach(e=>{e.innerHTML=ic(priv?'eyeoff':'eye',21);e.setAttribute('aria-pressed',String(priv));e.setAttribute('aria-label',priv?'Mostrar importes':'Ocultar importes')});
+  const i=Math.max(0,TABS.indexOf(st.tab)),T=ANC.reduce((x,y)=>x+y);pastilla(ANC.slice(0,i).reduce((x,y)=>x+y,0)/T,ANC[i]/T);
+  $$('[data-tab]').forEach(b=>{const on=b.dataset.tab===st.tab;if(on===b.classList.contains('on'))return;b.classList.toggle('on',on);if(on)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')});
+  $$('.ojo').forEach(e=>{if(e._p===priv)return;e._p=priv;e.innerHTML=ic(priv?'eyeoff':'eye',21);e.setAttribute('aria-pressed',String(priv));e.setAttribute('aria-label',priv?'Mostrar importes':'Ocultar importes')});
 }
+/* la pastilla de la barra ya se coloca en su pestaña y se ve deslizarse desde la anterior (o desde donde fuera): barW es el ancho por el que se mueve, apuntado al cambiar */
+let pas=null,barW=0;
+function pastilla(x,w){if(pas&&pas[0]===x&&pas[1]===w)return;const e=$('.tind'),s=$('.tabbar').style,a=pas;pas=[x,w];s.setProperty('--tx',String(x));s.setProperty('--tw',String(w));if(!a||!barW||RM()||!PH())return;
+  const q=dondeV(e),g=q?q.p:QUIETA;llega(e,{x:(a[0]+a[1]/2-x-w/2)*barW+g.x,y:g.y,sx:a[1]/w*g.sx,sy:g.sy},{v:q?q.v:{},mu:['spb','sp']})}
 const TABS=['inicio','movs','planes','analisis'];let lsy=0;
 /* la cuenta que se ve en Inicio (en el iPhone, cada una se desliza por su lado) */
 const pgAct=()=>st.tab==='inicio'&&PH()?$$('#car .pg')[st.ct]||null:null;
 function goTab(t){if(!VIEWS[t])return;const sv=RM()?'auto':'smooth';
   if(t===st.tab){const g=pgAct();if(!g)scrollTo({top:0,behavior:sv});else if(g.scrollTop>4)g.scrollTo({top:0,behavior:sv});else irCt(0);return}
   if(shOpen()&&$('#sh').classList.contains('dock'))closeSheet({plain:1});
-  st.scroll[st.tab]=scrollY;st.tab=t;$$('.view').forEach(v=>v.hidden=v.id!=='v-'+t);render();enter();scrollTo(0,st.scroll[t]||0);
-  desde();encoge(false)}
+  /* primero se cambia todo y al final se mira y se desliza: así el navegador coloca la página una sola vez */
+  const a=st.tab,L=D&&conMov()?{v:$('#v-'+a),y:scrollY,top:$('#v-'+a).offsetTop,d:TABS.indexOf(t)>TABS.indexOf(a)?1:-1}:null;if(L)L.q=$$('.view').filter(v=>v===L.v||v._va).map(v=>[v,vaPor(v)]);
+  st.scroll[a]=scrollY;st.tab=t;$$('.view').forEach(v=>v.hidden=v.id!=='v-'+t&&!(L&&(v===L.v||v._va)));if(L)L.v.classList.add('sale');$('#v-'+t).classList.remove('sale');alDia();ponDisp();
+  if(D&&hecha[t]===clave(t)){sinAnim=false;topbar();fondoDe();revive(t)}else pinta(true);
+  enter(!!L);scrollTo(0,st.scroll[t]||0);desde();if(L)releva(L,$('#v-'+t));encoge(false);prepara()}
+/* de una pestaña a otra: la que se va se queda pintada donde estaba y las dos se mueven juntas, como dos páginas seguidas, hacia el mismo lado que la pastilla de la barra: nunca se ve la página vacía.
+   Si se toca otra a mitad, todas siguen desde donde estén y con la velocidad que lleven (tiF dice por dónde va la que entra; tiA es su animación) */
+let tiF=null,tiA=null;
+const vaPor=v=>{if(!v._va)return{x:0,y:0,o:1};const c=getComputedStyle(v),m=new DOMMatrix(c.transform);return{x:m.m41,y:m.m42,o:+c.opacity}};
+function releva(L,n){const M=MU.sp,T=M[2],N=Math.round(T/16),dy=(pgAct()?0:scrollY)-L.y,q=new Map(L.q),e=q.get(n),t0=tiA&&tiA.playState==='running'?+tiA.currentTime||0:-1,
+    v0=t0<0?0:(tiF(t0+4)-tiF(t0))/4,x0=e?e.x:q.get(L.v).x+L.d*innerWidth,otra=[...q.keys()].some(v=>v!==L.v&&v!==n),f=tiF=t=>resorte(M,x0,0,v0,t);
+  const mueve=(v,x,y,o,fin)=>{if(v._va)v._va.cancel();const K=[];for(let i=0;i<=N;i++)K.push({transform:`translate(${x(i===N?0:f(i/N*T)).toFixed(2)}px,${y.toFixed(2)}px)`,opacity:+o(i/N*T).toFixed(3)});
+      const an=v._va=v.animate(K,{duration:T,fill:'both'}),z=()=>{if(v._va!==an)return;v._va=null;fin&&fin();an.cancel()};an.finished.then(z,()=>{});return an},
+    va=(a,b)=>t=>a+(b-a)*aca(t/110);
+  L.v.style.top=L.top+'px';
+  tiA=mueve(n,x=>x,0,e||otra?va(e?e.o:0,1):()=>1);
+  for(const[v,g]of q)if(v!==n)mueve(v,x=>g.x+x-x0,v===L.v?dy:g.y,v===L.v?()=>1:va(g.o,0),()=>{v.hidden=true;v.classList.remove('sale');v.style.top=''});
+  animUntil=Math.max(animUntil,performance.now()+T)}
 /* dónde está ahora la página que se ve (o la cuenta). Bajada, se apaga la luz del fondo, si lo hay: las tarjetas le pasan por encima y se tienen que leer igual */
 function atenua(y){const c=document.body.classList;c.toggle('bj',!!foK&&PH()&&y>(c.contains('bj')?6:16))}
 function desde(){const g=pgAct();lsy=g?g.scrollTop:st.tab==='inicio'&&PH()?0:scrollY;atenua(lsy)}
 /* al bajar, la barra de pestañas se encoge; al subir, vuelve */
-function encoge(on){$('.tabbar').classList.toggle('min',on);$('.fab').classList.toggle('min',on)}
+let enc=false;
+function encoge(on){on=!!on;if(on===enc)return;enc=on;const f=()=>{$('.tabbar').classList.toggle('min',on);$('.fab').classList.toggle('min',on)};if(!PH()){f();return}
+  recoloca([[$('.tbg'),1],[$('.tind'),1],[$('.fbg'),1],[$('.fab svg')],...$$('.tab svg').map(e=>[e]),...$$('.tab span').map(e=>[e])],f,{ms:450})}
 function baja(y,fin){const d=y-lsy;if(Math.abs(d)<8&&y>0)return;lsy=y;encoge(d>0&&y>90&&y<fin-60)}
-function enter(){const v=$('#v-'+st.tab);v.classList.remove('enter');void v.offsetWidth;v.classList.add('enter');clearTimeout(v._e);v._e=setTimeout(()=>v.classList.remove('enter'),1000)}
+/* cómo entra una pestaña: sus tarjetas suben un poco, una detrás de otra; las barras y las columnas crecen; la curva aparece de izquierda a derecha y los anillos se llenan */
+const SUBE=pasos('sp',530,24).map(p=>({opacity:Math.min(1,p),transform:`translateY(${(14*(1-p)).toFixed(2)}px)`})),CRECE=pasos('sp',800,32).map(p=>({transform:`scaleX(${p.toFixed(4)})`})),ALZA=pasos('spb',700,24).map(p=>({transform:`scaleY(${p.toFixed(4)})`}));
+const entra=(e,K,duration,delay=0)=>e.animate(K,{duration,delay,fill:'backwards'});
+function enter(ya){if(RM())return;const t=st.tab,v=$('#v-'+t),ph=PH(),z=t==='inicio'&&ph?pgAct():v;if(!z)return;
+  const C=(t==='movs'?$$('.dia',v).slice(0,4):t==='inicio'?ph?[...z.children]:$$('.pcc>*',v):[...v.children]).map((e,i)=>[e,t==='analisis'?0:Math.min(i,3)*40]);if(!ph)$$('.col>*',v).forEach(e=>C.push([e,0]));
+  if(!ya)C.forEach(([e,d])=>{if(!e.matches('.hd'))entra(e,SUBE,530,d)});$$('.bar i,.hub i',z).forEach(e=>entra(e,CRECE,800));if(t==='movs')$$('.mc i',v).forEach(e=>entra(e,ALZA,700));$$('.curva .rv,.mini .rv',z).forEach(e=>descorre(e,850,50));aros(z)}
+/* una ventana que se corre hacia la derecha y el dibujo, al revés, quieto: se descubre sin redibujarlo */
+function descorre(e,duration,delay=0){const s=e.firstElementChild;if(!s||RM())return;const o={duration,delay,easing:'cubic-bezier(.4,0,.2,1)',fill:'backwards'};e.style.overflow='hidden';const q=()=>{e.style.overflow=''};
+  e.animate([{transform:'translateX(-101%)'},{transform:'none'}],o).finished.then(q,q);s.animate([{transform:'translateX(101%)'},{transform:'none'}],o)}
+/* los anillos se llenan al entrar: cada uno, con dos medias lunas que giran detrás de dos ventanas y una punta que va por delante */
+function aros(v){const S=pasos('sp',950,32);for(const c of $$('.hw-ring .gv',v).slice(0,14)){const r=c.closest('.hw-ring'),[l,t]=(c.getAttribute('stroke-dasharray')||'').split(' ').map(Number),q=l/t;if(!(q>0)||r.classList.contains('gira'))continue;
+    const s=+c.ownerSVGElement.getAttribute('width'),e=document.createElement('span'),G=S.map(p=>Math.min(360,Math.max(0,p*q*360))),R=f=>G.map(g=>({transform:`rotate(${f(g).toFixed(2)}deg)`})),o={duration:950,delay:80,fill:'both'};
+    e.className='aro';e.setAttribute('aria-hidden','true');e.style.cssText=`--s:${s}px;--w:${c.getAttribute('stroke-width')}px;color:${c.style.stroke}`;e.innerHTML='<i class="d"><b></b></i><i class="z"><b></b></i><b class="p"></b><b class="p"></b>';r.append(e);r.classList.add('gira');const B=$$('b',e);
+    B[0].animate(R(g=>Math.min(180,g)),o);B[1].animate(G.map(g=>({transform:`rotate(${Math.max(0,g-180).toFixed(2)}deg)`,opacity:g>180?1:0})),o);const fin=()=>{e.remove();r.classList.remove('gira')};B[3].animate(R(g=>g),o).finished.then(fin,fin)}}
 function step(d,x){const b=$(d>0?'#next':'#prev');if(b.disabled||!D)return;if(st.V==='a')st.Y+=d;else{st.M+=d;if(st.M<1){st.M=12;st.Y--}else if(st.M>12){st.M=1;st.Y++}}st.lim=80;render();slide(d,x)}
-function slide(d,x){if(RM())return;$('#v-'+st.tab).animate([{opacity:x!=null?.35:.15,transform:`translateX(${x!=null?x:d*34}px)`},{opacity:1,transform:'none'}],{duration:x!=null?600:530,easing:EZ('sp')})}
+function slide(d,x){if(RM())return;const v=$('#v-'+st.tab);v._sl=v.animate([{opacity:x!=null?.35:.15,transform:`translateX(${x!=null?x:d*34}px)`},{opacity:1,transform:'none'}],{duration:x!=null?600:530,easing:EZ('sp')})}
 
 /* ---------- inicio ---------- */
 /* cuatro cuentas que se deslizan, como en la app de un banco: el mes (con la que se abre), la del banco, lo que te deben y lo ahorrado */
@@ -1448,16 +1538,34 @@ function vInicio(){if(!PH()){inicioPC();cifrasIni();return}
   if(el.dataset.k!==k){el.dataset.k=k;
     el.innerHTML=`<header class="hd"><button type="button" class="av" data-act="settings" aria-label="Ajustes">M</button><button type="button" class="bus" data-act="buscar">${ic('search',19,2)}<span>Buscar</span></button>${ojoB()}${rdB('sliders','Ajustes','settings')}</header><div class="cts" id="cts" role="group" aria-label="Tus cuentas"></div><div class="car" id="car">${C.map(x=>`<div class="pg" data-p="${x[0]}"></div>`).join('')}</div>`;
     /* el dedo mueve las cuentas y, dentro de cada una, su lista */
-    $('#car').addEventListener('scroll',e=>{const t=e.target;if(t.id==='car'){const W=t.clientWidth;if(!W)return;if(ctIr!=null){if(Math.abs(t.scrollLeft-ctIr*W)<2)ctIr=null;return}
-        const p=Math.max(0,Math.min($$('#car .pg').length-1,Math.round(t.scrollLeft/W)));if(p!==st.ct){st.ct=p;pintaCt();desde()}}
+    $('#car').addEventListener('scroll',e=>{const t=e.target;if(t.id==='car'){const W=t.clientWidth;if(!W)return;siVa();if(ctIr!=null){if(Math.abs(t.scrollLeft-ctIr*W)<2)ctIr=null;return}
+        const p=Math.max(0,Math.min($$('#car .pg').length-1,Math.round(t.scrollLeft/W)));if(p!==st.ct){st.ct=t._ct=p;pintaCt();desde()}}
       else if(t===pgAct())baja(t.scrollTop,t.scrollHeight-t.clientHeight)},{capture:true,passive:true})}
   for(const x of C)$(`#car [data-p=${x[0]}]`).innerHTML=CTH[x[0]]();
-  pintaCt();const car=$('#car');if(ctIr==null&&Math.abs(car.scrollLeft-st.ct*car.clientWidth)>1)car.scrollLeft=st.ct*car.clientWidth;cifrasIni()}
-function pintaCt(){const C=cuentas(),w=$('#cts');if(!w)return;
-  w.innerHTML=C.map(([k,n],i)=>`<button type="button" class="ctb" data-act="ct" data-x="${i}" style="--n:${n.length+3}" aria-pressed="${i===st.ct}"${i===st.ct&&k==='mes'?` aria-label="${esc(n)}: elegir otro periodo"`:''}><span>${esc(n)}</span>${k==='mes'?ic('chevD',15,2.5):''}</button>`).join('');
-  const b=w.children[st.ct];if(w.scrollWidth>w.clientWidth+1&&b)w.scrollLeft=b.offsetLeft-(w.clientWidth-b.offsetWidth)/2;
-  $$('#car .pg').forEach((p,i)=>p.toggleAttribute('data-on',i===st.ct))}
-function irCt(i,anim=true){const c=$('#car');if(!c)return;const sv=anim&&!RM();st.ct=i;ctIr=sv?i:null;clearTimeout(ctT);ctT=setTimeout(()=>{ctIr=null},900);c.scrollTo({left:i*c.clientWidth,behavior:sv?'smooth':'auto'});pintaCt();desde();encoge(false)}
+  pintaCt();alinea();cifrasIni()}
+/* la cuenta que toca, a la vista. Solo si no lo estaba: mirarlo obliga a recolocar */
+function alinea(){const c=$('#car');if(!c||ctIr!=null||c._ct===st.ct||!c.clientWidth)return;c.scrollLeft=st.ct*c.clientWidth;c._ct=st.ct}
+function pintaCt(){const C=cuentas(),w=$('#cts');if(!w)return;const k=C.map(x=>x.join()).join('|');
+  if(w._k!==k){w._k=k;w.innerHTML=C.map(([k,n],i)=>`<button type="button" class="ctb" data-act="ct" data-x="${i}" style="--n:${n.length+3}"><span>${esc(n)}</span>${k==='mes'?ic('chevD',15,2.5):''}</button>`).join('')}
+  $$('.ctb',w).forEach((b,i)=>{const on=i===st.ct;b.setAttribute('aria-pressed',String(on));if(on&&C[i][0]==='mes')b.setAttribute('aria-label',C[i][1]+': elegir otro periodo');else b.removeAttribute('aria-label')});
+  $$('#car .pg').forEach((p,i)=>p.toggleAttribute('data-on',i===st.ct));sigueCt();
+  requestAnimationFrame(()=>{const b=w.children[st.ct];if(b&&w.scrollWidth>w.clientWidth+1)w.scrollLeft=b.offsetLeft-(w.clientWidth-b.offsetWidth)/2})}
+function irCt(i,anim=true){const c=$('#car');if(!c)return;const sv=anim&&!RM();st.ct=c._ct=i;ctIr=sv?i:null;clearTimeout(ctT);ctT=setTimeout(()=>{ctIr=null},900);c.scrollTo({left:i*c.clientWidth,behavior:sv?'smooth':'auto'});pintaCt();desde();encoge(false)}
+/* al pasar de una cuenta a otra, la pastilla del nombre y la luz de las tarjetas van con el dedo, no a saltos. La pastilla es un hueco (dos ventanas que solo se desplazan) por el que se ven los nombres ya marcados;
+   la luz se queda donde está en la pantalla mientras las tarjetas pasan por debajo. Todo va atado a lo que se ha deslizado: donde el iPhone sabe hacerlo solo (iOS 26), sin contar con el procesador */
+let siA=[];const siVa=()=>{const c=$('#car');if(c&&siA.length&&!siA.tl){const m=c.scrollWidth-c.clientWidth;if(m>0)siA.forEach(a=>a.pon(aca(c.scrollLeft/m)))}};
+function sigueCt(){const w=$('#cts'),c=$('#car'),on=conMov();if(!w||!c)return;const L=$$('.hero',c),k=w._k+innerWidth;if(on&&siA.length&&siA.k===k&&siA.w===w&&L.every(h=>h._luz))return;const N=$$('.ctb',w);w.classList.toggle('sig',on);
+  if(!on||N.length<2||!c.clientWidth){siA.forEach(a=>a.cancel());siA=[];const p=$('.ctp',w);if(p)p.remove();return}
+  siA.forEach(a=>a.cancel());siA=[];let p=$('.ctp',w);if(p)p.remove();
+  const W=c.clientWidth,n=N.length,Z=w.scrollWidth,of=i=>i/(n-1),w0=w.getBoundingClientRect(),e=w.offsetWidth/w0.width||1,X=N.map(b=>{const r=b.getBoundingClientRect(),l=(r.left-w0.left)*e+w.scrollLeft;return[l,l+r.width*e]}),h=N[0].offsetHeight;   // e: por si una ficha a media altura tiene la página encogida
+  p=document.createElement('span');p.className='ctp';p.setAttribute('aria-hidden','true');p.style.cssText=`width:${Z}px;height:${h}px;top:${N[0].offsetTop}px`;p.innerHTML='<i><i><span></span></i></i>';const[a,b]=$$('i',p),t=$('span',p);
+  t.style.width=Z+'px';N.forEach((q,i)=>{const s=document.createElement('b');s.style.cssText=`left:${X[i][0]}px;width:${X[i][1]-X[i][0]}px`;s.innerHTML=q.innerHTML;t.append(s)});w.append(p);
+  let tl=null;try{if('ScrollTimeline'in window)tl=new ScrollTimeline({source:c,axis:'inline'})}catch(_){}
+  /* L: dónde va en cada cuenta. Sin iOS 26, se coloca a mano con cada movimiento */
+  const T=x=>`translateX(${x.toFixed(2)}px)`,an=(e,L)=>siA.push(tl?e.animate(L.map((x,i)=>({offset:of(i),transform:T(x)})),{timeline:tl,fill:'both'}):{pon:f=>{const i=Math.min(n-2,Math.floor(f*(n-1)));e.style.transform=T(L[i]+(L[i+1]-L[i])*(f*(n-1)-i))},cancel:()=>{e.style.transform=''}});
+  an(a,X.map(([l,r])=>r-Z));an(b,X.map(([l,r])=>l-r+Z));an(t,X.map(([l])=>-l));
+  L.forEach(h=>{const i=$$('#car .pg').indexOf(h.closest('.pg')),e=$('.luz',h)||document.createElement('i');h._luz=1;h.classList.add('lz');e.className='luz';h.prepend(e);an(e,X.map((_,j)=>aca(j-i,-1,1)*W*.8))});
+  siA.k=k;siA.w=w;siA.tl=tl;siVa()}
 /* en el PC: las cuatro cuentas arriba; debajo, la curva del mes a la izquierda y lo de hoy a la derecha */
 function inicioPC(){const el=$('#v-inicio'),R=resumen(),{m,ing,gas,res,va}=R,a=D.acct,P=pendC(),G=D.goals,bien=res>=0&&ing>0&&!R.F,q=bizCand(),L=D.R.filter(r=>vis(r)&&r.f<=iso(now)).sort(byNew).slice(0,5),S=saldoDia(),per=m?MES[st.M-1]:String(st.Y);
   const cta=(k,n,id,sub,act,x='')=>`<button type="button" class="pca" data-f="${k}" data-act="${act}"${x}>${k==='san'?LOGO:''}<b>${esc(n)}</b><span class="big num money" id="${id}"></span><small class="num">${sub}</small></button>`;
@@ -1628,7 +1736,7 @@ function acctDiff(){const e=$('#adiff'),a=D&&D.acct,i=$('#am');if(!e||!i)return;
   e.innerHTML=Math.abs(d)<.005?'Coincide con lo que calcula la app':`Tienes <b class="money">${eur(Math.abs(d))}</b> ${d>0?'más':'menos'} de lo que calcula la app${d>0?'. ¿Algún ingreso sin apuntar?':'. ¿Algún gasto sin apuntar?'}`}
 /* una cuenta línea a línea: concepto, importe con su signo y, si hace falta, el porqué */
 const hlR=(n,v,sub,c,plus=1)=>`<div class="hl${c?' '+c:''}"><span><b>${n}</b>${sub?`<small>${sub}</small>`:''}</span><b class="num money" data-v>${plus&&v>0?'+':''}${eur(v)}</b></div>`;
-function setAcct(c){D.acct=normAcct(c);const k=LS.get('fin_d',null);if(k&&k.j){k.j.cuenta=c;LS.set('fin_d',k)}}
+function setAcct(c){ultJ='';D.acct=normAcct(c);const k=LS.get('fin_d',null);if(k&&k.j){k.j.cuenta=c;LS.set('fin_d',k)}}
 const noAcct='Tu script aún no tiene la parte del saldo. Añádela y publica una nueva versión.';
 async function saveAcct(){const raw=$('#am').value.trim(),v=num(raw),b=$('#asave');
   if(raw===''||!isFinite(v)){bad('#aamtw');toast('Escribe cuánto tienes en la cuenta');return}
@@ -1667,26 +1775,43 @@ function dayLbl(f){const t=iso(now),y=iso(new Date(now.getFullYear(),now.getMont
   return st.V==='m'&&!st.q&&f.slice(0,7)===keyYM(st.Y,st.M)?w:w+' de '+MES[d.getMonth()]+(f.slice(0,4)!==String(now.getFullYear())?' de '+f.slice(0,4):'')}
 /* cada día, su tarjeta; arriba, el día y el saldo con que acabó. Si no se sabe (de antes de ajustarlo o de un día que no ha llegado), el total del día */
 function grp(l,q){const S=saldoDia();let h='';for(let i=0;i<l.length;){const f=l[i].f;let t=0,k=0,F='';for(;i<l.length&&l[i].f===f;i++){const r=l[i];if(r.t!=='Traspaso'){k++;t+=netv(r)}F+=mvRow(r,q)}t=fix(r2(t));
-    h+=`<div class="dia"><div class="day"><b>${dayLbl(f)}</b>${S.has(f)?`<span class="num">Saldo <span class="money">${eur(S.get(f))}</span></span>`:k>1?`<span class="num money${t>0?' pos':''}">${t>0?'+':''}${eur(t)}</span>`:''}</div><div class="cj cj1 list">${F}</div></div>`}return h}
+    h+=`<div class="dia" data-f="${f}"><div class="day"><b>${dayLbl(f)}</b>${S.has(f)?`<span class="num">Saldo <span class="money">${eur(S.get(f))}</span></span>`:k>1?`<span class="num money${t>0?' pos':''}">${t>0?'+':''}${eur(t)}</span>`:''}</div><div class="cj cj1 list">${F}</div></div>`}return h}
 
 /* ---------- movimientos ---------- */
 /* el buscador es uno solo: en el iPhone va en la cabecera de Movimientos; en el PC, arriba en todas las pestañas */
 function colocaQ(){const b=$('#bq');if(!b)return;const m=PH(),d=m?$('#v-movs .hd'):$('#topq');if(d&&b.parentElement!==d)d.prepend(b);$('#q').placeholder=m&&innerWidth<375?'Buscar':'Buscar un movimiento'}
 function vMovs(){const el=$('#v-movs');
   if(!el.dataset.k){guardaQ();el.dataset.k='1';
-    el.innerHTML=`<div class="mvh"><div class="hd">${ojoB()}${rdB('sliders','Ajustes','settings')}</div></div><i class="mvg" aria-hidden="true"></i><div class="mvc hz" id="mvc" role="group" aria-label="Mes"></div><div class="fils hz" id="fils"><span id="ftype" role="group" aria-label="Tipo"></span><span id="fcat" role="group" aria-label="Categoría"></span></div><p class="mvsum" id="mvsum" aria-live="polite"></p><div id="mvl"></div>`;colocaQ()}
-  vMovsAlto();
-  const i=$('#q');if(i.value.trim()!==st.q)i.value=st.q;mesesH();drawMovs()}
-const vMovsAlto=()=>{const l=$('#v-movs'),h=$('#v-movs .mvh');if(l&&h)l.style.setProperty('--dy',(PH()?h.offsetHeight:$('#top').offsetHeight)+'px')};
+    el.innerHTML=`<div class="mvh"><div class="hd">${ojoB()}${rdB('sliders','Ajustes','settings')}</div></div><i class="mvg" aria-hidden="true"></i><div class="mvc hz" id="mvc" role="group" aria-label="Mes"></div><div class="fils hz" id="fils"><span id="ftype" role="group" aria-label="Tipo"></span><span id="fcat" role="group" aria-label="Categoría"></span></div><p class="mvsum" id="mvsum" aria-live="polite"></p><div id="mvl"></div>`;colocaQ();altoRO.disconnect();[$('#v-movs .mvh'),$('#top')].forEach(e=>altoRO.observe(e))}
+  const i=$('#q');if(i!==document.activeElement&&i.value.trim()!==st.q)i.value=st.q;mesesH();drawMovs(sinAnim)}
+/* lo que ocupa la cabecera, para que los días se queden justo debajo: se apunta solo cuando cambia */
+const vMovsAlto=()=>{const l=$('#v-movs'),h=$('#v-movs .mvh'),a=h&&(PH()?h.offsetHeight:$('#top').offsetHeight);if(a)l.style.setProperty('--dy',a+'px')},altoRO=new ResizeObserver(vMovsAlto);
 /* los meses, con lo gastado en cada uno. Seis a la vista; los de antes, deslizando. Los de antes de empezar a apuntar salen vacíos */
 function mesesH(){const w=$('#mvc'),cy=now.getFullYear(),cm=now.getMonth()+1,ab=(y,m)=>y*12+m-1,f=firstYM(),fin=ab(cy,cm),ini=Math.min(ab(+f.slice(0,4),+f.slice(5)),fin-5),L=[];
   for(let k=ini;k<=fin;k++){const y=Math.floor(k/12),m=k%12+1,a=recM(y,m);L.push({y,m,v:SUM(a,'Gasto'),hay:a.length>0})}
   const mx=Math.max(...L.map(o=>o.v),1),on=o=>o.y===st.Y&&(st.V==='a'||o.m===st.M);
   w.hidden=!!st.q;w.innerHTML=L.map(o=>`<button type="button" class="mc" data-act="mes" data-k="${keyYM(o.y,o.m)}" aria-pressed="${on(o)}" aria-label="${cap(MES[o.m-1])} de ${o.y}${o.hay?': '+eur(o.v)+' en gastos':', sin movimientos'}"${o.hay||on(o)?'':' disabled'}><b class="num money">${o.hay?NF0S.format(fix(o.v)).replace('-','−'):''}</b><i style="height:${o.v>0?Math.max(6,o.v/mx*46).toFixed(0):o.hay?4:0}px"></i><span>${o.m===1&&L.length>6?MC[0]+' '+String(o.y).slice(2):MC[o.m-1]}</span></button>`).join('');
-  const b=$('[aria-pressed=true]:last-of-type',w)||$$('[aria-pressed=true]',w).pop();if(b&&w.scrollWidth>w.clientWidth){const x=b.offsetLeft;if(x<w.scrollLeft||x+b.offsetWidth>w.scrollLeft+w.clientWidth||!w.dataset.v){w.dataset.v='1';w.scrollLeft=x+b.offsetWidth-w.clientWidth}}}
+  colocaMes()}
+function colocaMes(){const w=$('#mvc'),b=$('[aria-pressed=true]:last-of-type',w)||$$('[aria-pressed=true]',w).pop();if(b&&w.scrollWidth>w.clientWidth){const x=b.offsetLeft;if(x<w.scrollLeft||x+b.offsetWidth>w.scrollLeft+w.clientWidth||!w.dataset.v){w.dataset.v='1';w.scrollLeft=x+b.offsetWidth-w.clientWidth}}}
 const esCompR=r=>D.ver>=5&&(isComp(r)||D.P.has(r.id));
-function drawMovs(){
-  if(!$('#mvl'))return;
+/* la lista se recoloca al filtrar, buscar, borrar o cuando llega algo: lo que sigue en ella se desliza a su sitio, cada tarjeta estira o encoge su fondo, lo que se va se apaga y lo que llega aparece.
+   Se mide todo antes y después, y solo se mueve lo que se ve. Si aún se estaba moviendo, sigue desde donde esté */
+let sinL=false;
+function recolocaL(f){const el=$('#mvl'),alto=innerHeight+160,e=el.offsetWidth/el.getBoundingClientRect().width||1,/* e: por si una ficha a media altura tiene la página encogida */
+    vista=()=>{const M=new Map();for(const d of $$(':scope>.dia',el)){const r=d.getBoundingClientRect();if(r.bottom<-160)continue;if(r.top>alto)break;const c=d.lastElementChild,q=c.getBoundingClientRect(),F=new Map();
+      for(const w of c.children){const x=w.getBoundingClientRect();if(x.bottom>-160&&x.top<alto&&w.dataset.id)F.set(w.dataset.id,[w,x.top*e,x.height*e])}M.set(d.dataset.f,{d,c,t:r.top*e,ct:q.top*e,h:q.height*e,F})}return M},
+    A=vista();$$('.ido',el).forEach(e=>e.remove());f();const B=vista(),y=el.getBoundingClientRect().top*e,O={duration:420,easing:SPB},va=(e,dy)=>{if(Math.abs(dy)>.5)e.animate([{transform:`translateY(${dy.toFixed(2)}px)`},{transform:'none'}],O)};
+  /* lo que se va: una copia, en su sitio, que se apaga */
+  const g=document.createElement('div');g.className='ido';g.setAttribute('aria-hidden','true');const quita=(e,t,l,w,h)=>{const c=e.cloneNode(true);c.style.cssText+=`;position:absolute;top:${(t-y).toFixed(1)}px;left:${l}px;width:${w}px;height:${h}px;margin:0`;g.append(c)};
+  for(const[k,a]of A){const b=B.get(k);if(!b){if(a.t<innerHeight&&a.d.isConnected===false)quita(a.d,a.t,0,el.offsetWidth,a.ct+a.h-a.t);continue}
+    const dd=a.t-b.t;va(b.d,dd);if(Math.abs(a.h-b.h)>.5&&b.h){const i=document.createElement('i');i.className='fcj';b.c.classList.add('est');b.c.prepend(i);const z=()=>{i.remove();b.c.classList.remove('est')};i.animate([{transform:`scaleY(${(a.h/b.h).toFixed(4)})`},{transform:'none'}],O).finished.then(z,z)}
+    for(const[id,[w,t]]of b.F){const p=a.F.get(id);if(p)va(w,p[1]-t-dd);else w.animate([{opacity:0},{opacity:1}],{duration:260,delay:90,easing:'ease-out',fill:'backwards'})}
+    for(const[id,[w,t,h]]of a.F)if(!b.F.has(id)&&t<innerHeight)quita(w,t,6,el.offsetWidth-12,h)}
+  for(const[k,b]of B)if(!A.has(k))b.d.animate([{opacity:0,transform:'translateY(14px)'},{opacity:1,transform:'none'}],{duration:380,delay:60,easing:SPB,fill:'backwards'});
+  if(g.childElementCount){el.prepend(g);const z=()=>g.remove();g.animate([{opacity:1},{opacity:0}],{duration:150,easing:'ease-out',fill:'forwards'}).finished.then(z,z)}
+  animUntil=Math.max(animUntil,performance.now()+420)}
+function drawMovs(rec=1){
+  if(!$('#mvl'))return;const mueveL=rec&&!sinL&&!aparte&&st.tab==='movs'&&conMov()&&!!$('#mvl>.dia');const limpia=hecha.movs&&st.tab==='movs'&&!aparte;
   const hasTr=D.R.some(r=>r.t==='Traspaso'&&vis(r)&&verR(r)===r&&!isComp(r)),hasC=D.ver>=5,fe=$('#ftype'),kf=hasTr+'|'+hasC;if((st.ft==='Traspaso'&&!hasTr)||(st.ft==='Comp'&&!hasC))st.ft='all';
   if(fe.dataset.k!==kf){fe.dataset.k=kf;fe.innerHTML=[['all','Todo'],['Gasto','Gastos'],['Ingreso','Ingresos']].concat(hasC?[['Comp','Compartido']]:[],hasTr?[['Traspaso','Traspasos']]:[]).map(([k,l])=>`<button type="button" class="chip" data-ft="${k}">${l}</button>`).join('')}
   const q=st.q,qq=norm(q),qa=/^\d+\.\d{1,2}$/.test(qq)?qq.replace('.',','):'',base=(q?D.R:recP()).filter(vis).map(verR),hit=r=>{const x=qIdx(r);return x.includes(qq)||(!!qa&&x.includes(qa))};
@@ -1701,10 +1826,11 @@ function drawMovs(){
   /* la suma de lo que ves, cuando has filtrado o buscado algo */
   const g=SUM(l,'Gasto'),i=SUM(l,'Ingreso'),scope=q?'en todo tu historial':st.V==='m'?'en '+MES[st.M-1]:'en '+st.Y,ng=l.filter(r=>r.t==='Gasto').length,ni=l.filter(r=>r.t==='Ingreso').length,fil=q||st.fc||st.ft!=='all',
     T=[ng?`${ng} ${ng===1?'gasto':'gastos'}, <b class="num money">${eur(g)}</b>`:'',ni?`${ni} ${ni===1?'ingreso':'ingresos'}, <b class="num money pos">${eur(i)}</b>`:''].filter(Boolean);
-  $('#mvsum').innerHTML=!l.length||!fil?'':(T.length?T.map(x=>`<span>${x}</span>`).join(' '):`${l.length} ${l.length===1?'movimiento':'movimientos'}`)+(q||!T.length?' '+scope:'');$('#mvsum').hidden=!l.length||!fil;
-  $('#qx').hidden=!q;$('#mvc').hidden=!!q;
-  $('#mvl').innerHTML=l.length?grp(l.slice(0,st.lim),q)+(l.length>st.lim?`<button class="more" data-act="more">Mostrar ${Math.min(80,l.length-st.lim)} más</button>`:'')
-    :`<div class="cj">${emptyH(q?'search':'list',q?'Sin resultados':(st.ft==='Ingreso'?'Sin ingresos ':st.ft==='Gasto'?'Sin gastos ':st.ft==='Traspaso'?'Sin traspasos ':st.ft==='Comp'?'Nada compartido ':'Sin movimientos ')+scope,q?'Prueba con otra palabra, un importe o una fecha.':'',!q&&st.ft!=='Comp')}</div>`;
+  const suma=!l.length||!fil?'':(T.length?T.map(x=>`<span>${x}</span>`).join(' '):`${l.length} ${l.length===1?'movimiento':'movimientos'}`)+(q||!T.length?' '+scope:'');
+  if(limpia)hecha.movs=clave('movs');   // el filtro o la búsqueda ya están puestos: al volver no hay que rehacerla
+  /* la suma y las columnas de los meses están encima de la lista: se cambian con ella, para que se mida todo antes */
+  const pon=()=>{const s=$('#mvsum'),nueva=s.hidden&&suma;s.innerHTML=suma;s.hidden=!suma;if(mueveL&&nueva)s.animate([{opacity:0},{opacity:1}],{duration:260,delay:90,easing:'ease-out',fill:'backwards'});$('#qx').hidden=!q;$('#mvc').hidden=!!q;$('#mvl').innerHTML=l.length?grp(l.slice(0,st.lim),q)+(l.length>st.lim?`<button class="more" data-act="more">Mostrar ${Math.min(80,l.length-st.lim)} más</button>`:'')
+    :`<div class="cj">${emptyH(q?'search':'list',q?'Sin resultados':(st.ft==='Ingreso'?'Sin ingresos ':st.ft==='Gasto'?'Sin gastos ':st.ft==='Traspaso'?'Sin traspasos ':st.ft==='Comp'?'Nada compartido ':'Sin movimientos ')+scope,q?'Prueba con otra palabra, un importe o una fecha.':'',!q&&st.ft!=='Comp')}</div>`};if(mueveL)recolocaL(pon);else pon();
 }
 /* texto de búsqueda de cada movimiento: se calcula una vez (sin formatear fechas en cada tecla) */
 function qIdx(r){if(r._q)return r._q;const a=Math.abs(r.m),sh=D.P&&D.P.get(r.id);
@@ -1733,7 +1859,7 @@ function budsH(y,m){const B=budL(y,m),cur=isCurM(y,m),v3=D.ver>=3;if(st.bs&&!B.s
 const pldH=(B,y,m)=>st.bs?`<button type="button" class="pld tap num" data-act="cat" data-c="${esc(st.bs)}"><span>${budDice(B,y,m)}</span>${ic('chevR',16,2.2)}</button>`:`<p class="pld">${budDice(B,y,m)}</p>`;
 const mesP=()=>[st.Y,st.V==='a'?(st.Y===now.getFullYear()?now.getMonth()+1:12):st.M];
 /* tocar un anillo lo elige y dice cómo va; tocar la frase abre la categoría */
-function budSel(n){const[y,m]=mesP();haptic();st.bs=st.bs===n?'':n;$$('#buds .bud').forEach(b=>{const on=b.dataset.c===st.bs;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});$('#pld').innerHTML=pldH(budL(y,m),y,m)}
+function budSel(n){const[y,m]=mesP();haptic();st.bs=st.bs===n?'':n;$$('#buds .bud').forEach(b=>{const on=b.dataset.c===st.bs;b.classList.toggle('on',on);b.setAttribute('aria-pressed',String(on))});$('#pld').innerHTML=pldH(budL(y,m),y,m);hecha.planes=clave('planes')}
 function vPlanes(){const[y,m]=mesP(),el=$('#v-planes'),v3=D.ver>=3,G=D.goals,per=`<button type="button" class="ppl" data-act="period" aria-label="Elegir periodo"><span>${cap(MES[m-1])}${y!==now.getFullYear()?' '+y:''}</span>${ic('chevD',17,2.3)}</button>`,
     obj=G.length?`<div class="huz hz">${G.map(huchaH).join('')}</div>`:cj('obj',emptyH('target','Sin objetivos',v3?'Crea un objetivo (unas vacaciones, un colchón para imprevistos…) y sigue aquí tu progreso.':'Crea objetivos en la pestaña Objetivos de tu hoja y sigue aquí tu progreso.',v3?'<button class="btn btn-p" data-act="goaladd"><span>Crear objetivo</span></button>':''));
   if(!PH()){
@@ -1756,7 +1882,7 @@ function subsC(){const A=subsA(),n=D.subs.length;if(!A.length)return cj('subs',`
   return cj('subs',`<span class="row nt"><span class="pilaS" aria-hidden="true">${A.slice(0,3).map(x=>`<i style="--c:${cc(x.nombre)}">${esc(first(x.nombre))}</i>`).join('')}</span><span class="rt"><b>Suscripciones</b><small>${esc(s.nombre)}, ${elDia(s.nx)}</small></span><span class="amt2"><b class="num money">${eur(t)}</b><small>al mes</small></span></span>`,{act:'subs',cls:'cj1'})}
 function subsL(){const A=subsA(),B=D.subs.filter(s=>s.estado!=='Activa'),t=A.reduce((a,x)=>a+x.importe,0);
   if(!A.length&&!B.length)return emptyH('repeat','Sin suscripciones','Añade Netflix, el gimnasio o cualquier cargo mensual y se apuntará solo cada mes.','<button class="btn btn-p" data-act="subadd"><span>Añadir suscripción</span></button>');
-  return `${A.length?`<div class="stats s3"><div><span>Al mes</span><b class="num money">${eur(t)}</b></div><div><span>Al año</span><b class="num money">${eur0(t*12)}</b></div><div><span>Activas</span><b class="num">${A.length}</b></div></div>`:''}<div class="list">${A.map(s=>`<button type="button" class="row tap" data-act="sub" data-n="${esc(s.nombre)}">${tile(s.nombre,se(s.nombre))}<span class="rt"><b>${esc(s.nombre)}</b><small>${cap(elDia(s.nx))}${s.nx-today0()>864e5?', '+relD(s.nx):''}</small></span><span class="amt num money">${eur(s.importe)}</span></button>`).join('')}${B.length?`<button type="button" class="row tap" data-act="subsoff"><i class="tile" style="--c:var(--av)">${ic('pause',21,2)}</i><span class="rt"><b>Dadas de baja</b><small>${B.length} ${B.length===1?'suscripción':'suscripciones'}</small></span>${ic('chevR',16,2)}</button>`:''}${addRow('subadd','Añadir suscripción')}</div>`}
+  return `${A.length?`<div class="stats s3"><div><span>Al mes</span><b class="num money${larg(t)}">${eur(t)}</b></div><div><span>Al año</span><b class="num money">${eur0(t*12)}</b></div><div><span>Activas</span><b class="num">${A.length}</b></div></div>`:''}<div class="list">${A.map(s=>`<button type="button" class="row tap" data-act="sub" data-n="${esc(s.nombre)}">${tile(s.nombre,se(s.nombre))}<span class="rt"><b>${esc(s.nombre)}</b><small>${cap(elDia(s.nx))}${s.nx-today0()>864e5?', '+relD(s.nx):''}</small></span><span class="amt num money">${eur(s.importe)}</span></button>`).join('')}${B.length?`<button type="button" class="row tap" data-act="subsoff"><i class="tile" style="--c:var(--av)">${ic('pause',21,2)}</i><span class="rt"><b>Dadas de baja</b><small>${B.length} ${B.length===1?'suscripción':'suscripciones'}</small></span>${ic('chevR',16,2)}</button>`:''}${addRow('subadd','Añadir suscripción')}</div>`}
 function gRing(p,s=44,sw=4,lg){const r=(s-sw)/2,C=2*Math.PI*r,q=Math.max(0,Math.min(1,p));return `<span class="gring${lg?' lg':''}" style="width:${s}px;height:${s}px"><svg width="${s}" height="${s}" aria-hidden="true"><circle class="g0" cx="${s/2}" cy="${s/2}" r="${r}" stroke-width="${sw}"/><circle class="gv" cx="${s/2}" cy="${s/2}" r="${r}" stroke-width="${sw}" stroke-dasharray="${(q*C).toFixed(2)} ${C.toFixed(2)}"${q>=1?' style="stroke:var(--ok)"':''}${q<=0?' opacity="0"':''}/></svg><b class="num">${pcT(p>1?1:p)}\u202f%</b></span>`}
 function goalTxt(o){const f=o.meta-o.ah;if(f<=0)return'¡Conseguido!';if(o.f){const d=pdt(o.f)-today0();if(d<0)return'Plazo vencido: faltan '+$m0(f);const n=Math.max(1,Math.ceil(d/2629800000));return'Faltan '+$m0(f)+': '+$m0(f/n)+' al mes hasta '+MES[+o.f.slice(5,7)-1]+' de '+o.f.slice(0,4)}return'Faltan '+$m0(f)}
 /* ---------- análisis ---------- */
@@ -1803,6 +1929,23 @@ function mesesA(){const y=st.Y,L=[],fin=st.V==='a'?(y===now.getFullYear()?now.ge
   for(let i=0;i<n;i++){const d=new Date(y,fin-1-i,1),yy=d.getFullYear(),mm=d.getMonth()+1,a=recM(yy,mm);if(a.length)L.push({yy,mm,i:SUM(a,'Ingreso'),g:SUM(a,'Gasto')})}
   if(!L.length)return cj('meses',emptyH('leaf','Sin datos todavía',''));
   return cj('meses',`<div class="list">${L.map(o=>{const v=r2(o.i-o.g),p=o.i>0?v/o.i:0,on=st.V==='m'&&o.yy===st.Y&&o.mm===st.M;return `<button type="button" class="row tap" data-act="mes" data-k="${keyYM(o.yy,o.mm)}"${on?' aria-current="true"':''}>${ringH(Math.max(0,p),40,4,'var(--in)',null,'')}<span class="rt"><b>${cap(MES[o.mm-1])}${o.yy!==now.getFullYear()?' '+o.yy:''}</b><small>${o.i<=0?'Sin ingresos':v>=0?`El ${pcT(p)}\u00a0% de lo que entró`:`Gastaste ${$m0(-v)} de más`}</small></span><span class="amt num money${v<0?' neg':''}">${eur(v)}</span></button>`}).join('')}</div>`,{cls:'cj1'})}
+/* de Gastos a Ingresos o a Ahorro: la pastilla se desliza, una curva se convierte en la otra, punto a punto, y lo de debajo se releva hacia el mismo lado */
+function cambiaAn(k){const el=$('#v-analisis'),d=k>st.am?1:-1,p0=$('#anm .on').getBoundingClientRect(),v0=$('.curva svg',el),H=el.offsetHeight,old=[...el.children].filter(e=>!e.matches('.hd,.anc,.ido')),tops=old.map(e=>e.offsetTop);
+  st.am=k;const g=document.createElement('div');g.className='ido';g.setAttribute('aria-hidden','true');render();
+  /* la pastilla */
+  const s=$('#anm'),b=$('.on',s),i=document.createElement('i');i.className='pil';s.classList.add('dz');i.style.cssText=`left:${b.offsetLeft}px;top:${b.offsetTop}px;width:${b.offsetWidth}px;height:${b.offsetHeight}px`;s.prepend(i);const r=b.getBoundingClientRect(),
+    q=llega(i,{x:p0.left+p0.width/2-r.left-r.width/2,y:0,sx:p0.width/r.width,sy:1},{mu:['spb','sp']}),z=()=>{i.remove();s.classList.remove('dz')};q?q.finished.then(z,z):z();
+  const n=$('.curva svg',el);if(v0&&n)morfa(v0,n);
+  /* lo de debajo */
+  old.forEach((e,j)=>{e.style.cssText+=`;position:absolute;left:0;right:0;top:${tops[j]}px;margin:0`;g.append(e)});g.style.height=H+'px';el.append(g);const W=34*d,f=()=>g.remove();g.animate([{opacity:1,transform:'none'},{opacity:0,transform:`translateX(${-W}px)`}],{duration:150,easing:'ease-in',fill:'forwards'}).finished.then(f,f);
+  [...el.children].filter(e=>!e.matches('.hd,.anc,.ido')).slice(0,4).forEach((e,j)=>e.animate(pasos('sp',460,24).map(p=>({opacity:Math.min(1,p*1.25),transform:`translateX(${(W*(1-p)).toFixed(2)}px)`})),{duration:460,delay:70+j*30,fill:'backwards'}))}
+/* una curva se convierte en otra: los trazos son los mismos, con los mismos días; solo cambian los números de cada uno. Si no casan (otro mes), la nueva sale sin más */
+let moT=0;
+function morfa(v0,n,ms=520){const A=$$('path',v0),B=$$('path',n),N=/-?\d+(?:\.\d+)?/g,U=[],c0_=$('.cD',v0),c1=$('.cD',n),t=++moT,T0=$$('text:not(.cx)',v0),T1=$$('text:not(.cx)',n);if(A.length!==B.length)return;
+  for(let i=0;i<A.length;i++){const a=A[i].getAttribute('d')||'',b=B[i].getAttribute('d')||'',x=(a.match(N)||[]).map(Number),y=(b.match(N)||[]).map(Number);if(A[i].getAttribute('class')!==B[i].getAttribute('class')||x.length!==y.length||a.replace(N,'')!==b.replace(N,''))return;U.push([B[i],b,x,y,b.split(N)])}
+  const G=T0.map(e=>{const q=e.cloneNode(true);n.append(q);return q}),ini=performance.now(),cy0=c0_&&+c0_.getAttribute('cy'),cy1=c1&&c1.getAttribute('cy');
+  const paso=()=>{const w=Math.min(1,(performance.now()-ini)/ms),p=w>=1?1:resorte(MU.sp,0,1,0,w*MU.sp[2]);if(t!==moT||!n.isConnected||w>=1){for(const[e,b]of U)e.setAttribute('d',b);if(c1)c1.setAttribute('cy',cy1);T1.forEach(e=>e.style.opacity='');G.forEach(e=>e.remove());return}
+    for(const[e,,x,y,S]of U){let d=S[0];for(let i=0;i<x.length;i++)d+=(x[i]+(y[i]-x[i])*p).toFixed(1)+S[i+1];e.setAttribute('d',d)}if(c1&&c0_)c1.setAttribute('cy',cy0+(cy1-cy0)*p);T1.forEach(e=>e.style.opacity=aca((w-.35)/.4));G.forEach(e=>e.style.opacity=1-aca(w/.3));requestAnimationFrame(paso)};paso()}
 /* llevar a una parte de Análisis: la curva, el calendario o la comparación */
 function irA(k){st.V='m';st.am=0;st.scroll.analisis=0;if(st.tab==='analisis')render();else goTab('analisis');if(k==='gas')return;
   const e=$(`#v-analisis [data-w=${k}]`);if(e)requestAnimationFrame(()=>{const y=e.getBoundingClientRect().top+scrollY-(PH()?innerHeight*.12:90);scrollTo({top:Math.max(0,y),behavior:RM()?'auto':'smooth'})})}
@@ -1852,7 +1995,8 @@ function ySumCard(){
 }
 
 /* ---------- gráficas (SVG propio, sin librerías) ---------- */
-function charts(){$$('#v-'+st.tab+' .chart[data-k]').forEach(el=>{({bars:chBars,cum:chCum,cur:st.V==='a'?chAnyo:chCur,mini:st.V==='a'?chMiniA:chMini})[el.dataset.k](el)})}
+/* se miden todas antes de dibujar ninguna. Con «pte», solo las que estén sin dibujar: en una pestaña que no se ve no hay medidas */
+function charts(pte){const F={bars:chBars,cum:chCum,cur:st.V==='a'?chAnyo:chCur,mini:st.V==='a'?chMiniA:chMini};$$('#v-'+st.tab+' .chart[data-k]').filter(e=>!pte||!e.firstChild).map(e=>[e,e.clientWidth,e.clientHeight]).forEach(([e,W,H])=>F[e.dataset.k](e,W,H))}
 /* lo acumulado día a día de un mes: gastos (0), ingresos (1) o lo guardado (2); el mes anterior, si sirve para comparar, y adónde vas */
 function serie(k,Y=st.Y,M=st.M){const p=new Date(Y,M-2,1),py=p.getFullYear(),pm=p.getMonth()+1,nd=dim(Y,M),pn=dim(py,pm),cur=isCurM(Y,M),hoy=now.getDate(),
     val=r=>k===0?(r.t==='Gasto'?r.m:0):k===1?(r.t==='Ingreso'?r.m:0):netv(r),
@@ -1865,7 +2009,7 @@ const linea=P=>P.map(([x,y],i)=>(i?'L':'M')+x.toFixed(1)+' '+y.toFixed(1)).join(
 /* la curva grande. Se recorre con el dedo (o el ratón): arriba sale lo que llevabas ese día y la diferencia con el mes anterior */
 const CUT=[['Gastado este mes','Gastado en ','Gastado hasta el ',1],['Ha entrado este mes','Entró en ','Había entrado hasta el ',-1],['Has guardado este mes','Guardaste en ','Llevabas guardado el ',-1]];
 let CU=null;
-function curDice(i){const o=CU;if(!o)return;const u=o.A.length-1,q=i==null?u:i,v=o.A[q]||0,T=CUT[o.k],fin=i==null||q===u,e=an('v'),d=an('d'),mes=MES[o.pm-1];if(!e)return;
+function curDice(i,o=CU){if(!o)return;const u=o.A.length-1,q=i==null?u:i,v=o.A[q]||0,T=CUT[o.k],fin=i==null||q===u,e=an('v'),d=an('d'),mes=MES[o.pm-1];if(!e)return;
   an('t').textContent=fin?(o.cur?(o.k===2&&v<0?'Este mes llevas':T[0]):(o.k===2&&v<0?'Resultado de ':T[1])+MES[st.M-1]):T[2]+(q+1);
   if(fin&&i==null)countTo('anv',v,bigFmt,e);else{e.innerHTML=bigFmt(v);RV.anv=null}longN('',v,11,e);
   if(o.B){const b=o.B[Math.min(q,o.pn-1)],x=r2(v-b);d.className='and num'+(c0(x)===0?'':(x>0)===(T[3]>0)?' neg':' pos');
@@ -1887,30 +2031,30 @@ function etiquetas(L,Ps,[xu,yu],W,h){const hueco=(y,[t,d])=>Math.max(t-y-3.5,y-1
         R.push([[b,y],S(T.map(q=>Math.max(0,3.5-hueco(y,q))))+Math.max(0,1-hueco(y,dot))+Math.max(0,12-y)*2+Math.max(0,y-h-1)*2+Math.max(0,l-4)*.12+(l>otra+5?4:0)+Math.hypot(dx,y-3-fin)*.03,w])}}
     return R.length?R.sort((a,b)=>a[1]-b[1]).slice(0,40):[[[W-14,12],0,w]]});
   let mej=[[],1e9];const junta=(i,ps,k)=>{if(k>=mej[1])return;if(i===C.length){mej=[ps.map(p=>p[0]),k];return}for(const c of C[i]){const cho=S(ps.map(([[b,y],,w])=>b-w<c[0][0]+4&&c[0][0]-c[2]<b+4?Math.max(0,15.5-Math.abs(y-c[0][1])):0));junta(i+1,[...ps,c],k+c[1]+cho)}};junta(0,[],0);return mej}
-function chCur(el){const W=el.clientWidth,H=el.clientHeight;if(W<60)return;const o=CU=serie(modo()),{A,B,fin,nd}=o,N=Math.max(nd,B?o.pn:0)-1,ax=22,h=H-ax,VA=A.slice(o.i0),al=[...VA,...(B||[]),...(fin!=null?[fin]:[])];
+function chCur(el,W=el.clientWidth,H=el.clientHeight){if(W<60)return;const o=CU=el._cu=serie(modo()),{A,B,fin,nd}=o,N=Math.max(nd,B?o.pn:0)-1,ax=22,h=H-ax,VA=A.slice(o.i0),al=[...VA,...(B||[]),...(fin!=null?[fin]:[])];
   let lo=Math.min(...al),hi=Math.max(...al);if(lo>0&&(lo<hi*.3||hi-lo<hi*.06))lo=0;if(hi-lo<o.min)lo=hi-o.min;if(hi-lo<1){hi=lo+1}
   const X=i=>12+i/N*(W-24),u=A.length-1,xu=X(u),en=v=>NF0S.format(fix(v)).replace('-','−'),tF=fin!=null?`previsto, ${en(fin)}`:'',tB=B?`${MES[o.pm-1]}, ${en(B[o.pn-1])}`:'',wF=tF&&anchoT(tF)+5,wB=tB&&anchoT(tB)+5;
   /* si una etiqueta tiene que ir debajo del todo, la curva le deja sitio */
   let Y,yu,pa,pB,pF,ys=[],mej=1e9;for(const pb of[8,25]){const y=v=>h-pb-(v-lo)/(hi-lo)*(h-26-pb),a=VA.map((v,i)=>[X(i+o.i0),y(v)]),b=B&&B.map((v,i)=>[X(i),y(v)]),z=y(A[u]||0),f=tF&&[[xu,z],[X(nd-1),y(fin)]],[q,k]=etiquetas([tF&&[wF,f,[a,f]],tB&&[wB,b,[b]]].filter(Boolean),[a,b,f].filter(Boolean),[xu,z],W,h);if(k+pb*.03<mej){mej=k+pb*.03;[Y,yu,pa,pB,pF,ys]=[y,z,a,b,f,q]}}
-  if(!al.some(v=>v)){el.innerHTML=`<div class="cuv">Aún no hay nada que dibujar</div>`;curDice();return}
-  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${AMN[o.k]} día a día: ${eur(o.ul)}${B?`, frente a ${eur(B[Math.min(u,o.pn-1)])} en ${MES[o.pm-1]} a estas alturas`:''}${fin!=null&&o.cur?`. Previsto a fin de mes: ${eur(fin)}`:''}">`;
+  if(!al.some(v=>v)){el.innerHTML=`<div class="cuv">Aún no hay nada que dibujar</div>`;curDice(null,o);return}
+  let s=`<div class="rv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${AMN[o.k]} día a día: ${eur(o.ul)}${B?`, frente a ${eur(B[Math.min(u,o.pn-1)])} en ${MES[o.pm-1]} a estas alturas`:''}${fin!=null&&o.cur?`. Previsto a fin de mes: ${eur(fin)}`:''}">`;
   const eti=(c,t,[x,y])=>`<text class="${c} money" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="end">${t}</text>`,t2=(pF?eti('cT',tF,ys[0]):'')+(pB?eti('cb',tB,ys[ys.length-1]):'');
   if(pB)s+=`<path class="cB" d="${linea(pB)}"/>`;if(pF)s+=`<path class="cF" d="${linea(pF)}"/>`;
   const dA=pa.length>1?linea(pa):'';if(dA)s+=relC(pa,h+4,pF&&pF[1]);s+=`<path class="cA" d="${dA}"/>${t2}<line class="cG" y1="6" y2="${h-4}"/><circle class="cD" cx="${xu.toFixed(1)}" cy="${yu.toFixed(1)}" r="7"/>`;
   for(const d of[1,8,15,22,nd])s+=`<text class="cx" x="${X(d-1).toFixed(1)}" y="${H-4}" text-anchor="${d===1?'start':d===nd?'end':'middle'}">${d}</text>`;
-  el.innerHTML=s+'</svg>';curDice();
+  el.innerHTML=s+'</svg></div>';curDice(null,o);
   const g=$('.cG',el),c=$('.cD',el);let on=-1;
-  const ve=e=>{const r=el.getBoundingClientRect(),i=Math.max(o.i0,Math.min(u,Math.round((e.clientX-r.left-12)/(W-24)*N)));if(i===on)return;if(on>=0&&e.pointerType!=='mouse')haptic();on=i;const x=X(i),y=Y(A[i]);g.setAttribute('x1',x);g.setAttribute('x2',x);c.setAttribute('cx',x);c.setAttribute('cy',y);el.classList.add('on');curDice(i)},
-    fuera=()=>{if(on<0)return;on=-1;el.classList.remove('on');c.setAttribute('cx',xu);c.setAttribute('cy',yu);RV.anv={shape:bigFmt(A[u]).replace(/\d/g,'#'),dig:String(eur(A[u])).replace(/\D/g,'')};curDice()};
+  const ve=e=>{const r=el.getBoundingClientRect(),i=Math.max(o.i0,Math.min(u,Math.round((e.clientX-r.left-12)/(W-24)*N)));if(i===on)return;if(on>=0&&e.pointerType!=='mouse')haptic();on=i;const x=X(i),y=Y(A[i]);g.setAttribute('x1',x);g.setAttribute('x2',x);c.setAttribute('cx',x);c.setAttribute('cy',y);el.classList.add('on');curDice(i,o)},
+    fuera=()=>{if(on<0)return;on=-1;el.classList.remove('on');c.setAttribute('cx',xu);c.setAttribute('cy',yu);RV.anv={shape:bigFmt(A[u]).replace(/\d/g,'#'),dig:String(eur(A[u])).replace(/\D/g,'')};curDice(null,o)};
   el.onpointerdown=el.onpointermove=ve;el.onpointerup=e=>{if(e.pointerType!=='mouse')fuera()};el.onpointercancel=el.onpointerleave=fuera}
 /* el relleno bajo la curva: dorado arriba y nada abajo. Sigue por la previsión apagándose, y los lados van difuminados, para que no quede ningún borde */
 let relN=0;
 const relC=(P,y,Z)=>{const id='rel'+(++relN),f=v=>v.toFixed(1),a=P[0][0],b=P[P.length-1][0],z=Z?Z[0]:b,w=Math.max(1,z-a),g=(k,at,st)=>`<linearGradient id="${id}${k}" ${at}>${st}</linearGradient>`,t=(o,c,q)=>`<stop offset="${o}" style="stop-color:${c};stop-opacity:${q}"/>`;
   return `<defs>${g('v','x1="0" y1="0" x2="0" y2="1"',t(0,'var(--gold)',.32)+t(.55,'var(--gold)',.1)+t(1,'var(--gold)',0))}${g('h',`gradientUnits="userSpaceOnUse" x1="${f(a)}" y1="0" x2="${f(z)}" y2="0"`,t(0,'#fff',0)+t(.1,'#fff',1)+t(Math.max(.1,((Z?b:z-w*.12)-a)/w).toFixed(3),'#fff',1)+t(1,'#fff',0))}<mask id="${id}m" maskUnits="userSpaceOnUse" x="0" y="0" width="${f(z+2)}" height="${f(y+2)}"><rect width="${f(z+2)}" height="${f(y+2)}" fill="url(#${id}h)"/></mask></defs><path class="cR" d="${linea(P)}${Z?`L${f(Z[0])} ${f(Z[1])}`:''}L${f(z)} ${f(y)}L${f(a)} ${f(y)}Z" fill="url(#${id}v)" mask="url(#${id}m)"/>`};
 /* la misma curva, en pequeño, para Inicio */
-function chMini(el){const W=el.clientWidth,H=el.clientHeight;if(W<40)return;const{A,B,fin,nd,pn,i0}=serie(0),N=Math.max(nd,B?pn:0)-1,VA=A.slice(i0),al=[...VA,...(B||[]),...(fin!=null?[fin]:[])];let lo=Math.min(...al),hi=Math.max(...al);if(lo<hi*.3)lo=0;if(hi-lo<1)hi=lo+1;
+function chMini(el,W=el.clientWidth,H=el.clientHeight){if(W<40)return;const{A,B,fin,nd,pn,i0}=serie(0),N=Math.max(nd,B?pn:0)-1,VA=A.slice(i0),al=[...VA,...(B||[]),...(fin!=null?[fin]:[])];let lo=Math.min(...al),hi=Math.max(...al);if(lo<hi*.3)lo=0;if(hi-lo<1)hi=lo+1;
   const X=i=>5+i/N*(W-10),Y=v=>H-5-(v-lo)/(hi-lo)*(H-12),u=A.length-1;
-  el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${B?`<path class="cB" d="${linea(B.map((v,i)=>[X(i),Y(v)]))}"/>`:''}${fin!=null?`<path class="cF" d="M${X(u)} ${Y(A[u])}L${X(nd-1)} ${Y(fin)}"/>`:''}${VA.length>1?(P=>relC(P,H-1,fin!=null?[X(nd-1),Y(fin)]:null)+`<path class="cA" d="${linea(P)}"/>`)(VA.map((v,i)=>[X(i+i0),Y(v)])):''}<circle class="cD" cx="${X(u)}" cy="${Y(A[u])}" r="5"/></svg>`}
+  el.innerHTML=`<div class="rv"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${B?`<path class="cB" d="${linea(B.map((v,i)=>[X(i),Y(v)]))}"/>`:''}${fin!=null?`<path class="cF" d="M${X(u)} ${Y(A[u])}L${X(nd-1)} ${Y(fin)}"/>`:''}${VA.length>1?(P=>relC(P,H-1,fin!=null?[X(nd-1),Y(fin)]:null)+`<path class="cA" d="${linea(P)}"/>`)(VA.map((v,i)=>[X(i+i0),Y(v)])):''}<circle class="cD" cx="${X(u)}" cy="${Y(A[u])}" r="5"/></svg></div>`}
 /* el año: una columna por mes. Al tocar un mes, arriba sale lo suyo */
 const anyoV=k=>[...Array(12).keys()].map(i=>{const a=recM(st.Y,i+1);return a.length?k===0?SUM(a,'Gasto'):k===1?SUM(a,'Ingreso'):r2(SUM(a,'Ingreso')-SUM(a,'Gasto')):null});
 function columnas(V,W,H,ax){const id='col'+(++relN),vs=V.map(v=>v||0),hi=Math.max(...vs,1),lo=Math.min(...vs,0),h=H-ax,Y=v=>8+(hi-v)/(hi-lo)*(h-12),w=(W-16)/12;
@@ -1919,11 +2063,11 @@ const modo=()=>st.tab==='inicio'?0:st.am;
 function anyoDice(i){const k=modo(),V=anyoV(k),y=st.Y,cur=y===now.getFullYear(),t=r2(V.reduce((a,v)=>a+(v||0),0)),v=i==null?t:V[i]||0,d=an('d'),e=an('v'),P=i==null&&k!==1?SUM(recY(y),'Ingreso'):0,n=V.filter(x=>x!=null).length||1;
   if(!e)return;an('t').textContent=i==null?[cur?'Gastado este año':'Gastado en '+y,cur?'Ha entrado este año':'Entró en '+y,t<0?'Resultado de '+y:cur?'Has guardado este año':'Guardaste en '+y][k]:[ 'Gastado en ','Entró en ',v<0?'Resultado de ':'Guardaste en '][k]+MES[i];
   if(i==null)countTo('anv',v,bigFmt,e);else{e.innerHTML=bigFmt(v);RV.anv=null}longN('',v,11,e);d.className='and num';d.innerHTML=i!=null?'':k===2&&P>0&&t>=0?`El ${pcT(t/P)}\u00a0% de lo que ${cur?'ha entrado':'entró'}`:n>1?`Unos ${$m0(t/n)} al mes`:t?'Un mes con datos':''}
-function chAnyo(el){const W=el.clientWidth,H=el.clientHeight;if(W<60)return;const V=anyoV(modo());el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${AMN[modo()]} de cada mes de ${st.Y}">${columnas(V,W,H,22)}</svg>`;anyoDice();let on=-1;
+function chAnyo(el,W=el.clientWidth,H=el.clientHeight){if(W<60)return;const V=anyoV(modo());el.innerHTML=`<div class="rv"><svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${AMN[modo()]} de cada mes de ${st.Y}">${columnas(V,W,H,22)}</svg></div>`;anyoDice();let on=-1;
   const ve=e=>{const r=el.getBoundingClientRect(),i=Math.floor((e.clientX-r.left-8)/((W-16)/12));if(i===on||i<0||i>11||V[i]==null)return;on=i;$$('.cC',el).forEach(b=>b.classList.toggle('no',+b.dataset.i!==i));anyoDice(i)},fuera=()=>{if(on<0)return;on=-1;$$('.cC',el).forEach(b=>b.classList.remove('no'));anyoDice()};
   el.onpointerdown=el.onpointermove=ve;el.onpointerup=e=>{if(e.pointerType!=='mouse')fuera()};el.onpointercancel=el.onpointerleave=fuera}
-function chMiniA(el){   /* en el año, lo gastado cada mes */
-  const W=el.clientWidth,H=el.clientHeight;if(W<40)return;el.innerHTML=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${columnas(anyoV(0),W,H,20)}</svg>`}
+function chMiniA(el,W=el.clientWidth,H=el.clientHeight){   /* en el año, lo gastado cada mes */
+  if(W<40)return;el.innerHTML=`<div class="rv"><svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${columnas(anyoV(0),W,H,20)}</svg></div>`}
 function ticks(lo,hi){const r=Math.max(hi-lo,1),e=Math.pow(10,Math.floor(Math.log10(r/5)));let s=e;for(const k of[1,2,2.5,5,10,20,25,50]){s=k*e;if(Math.ceil(hi/s)-Math.floor(lo/s)<=5)break}return{s,lo:Math.floor(lo/s)*s,hi:Math.max(Math.ceil(hi/s)*s,Math.floor(lo/s)*s+s)}}
 function mono(P){const n=P.length;if(n<2)return n?`M${P[0][0]} ${P[0][1]}`:'';const dx=[],m=[],t=[];
   for(let i=0;i<n-1;i++){dx[i]=P[i+1][0]-P[i][0];m[i]=(P[i+1][1]-P[i][1])/dx[i]}
@@ -1946,8 +2090,8 @@ function barMs(){const cy=now.getFullYear(),cm=now.getMonth()+1;if(st.V==='a')re
   const f=firstYM(),ab=(y,m)=>y*12+m-1,fin=Math.min(ab(cy,cm),Math.max(ab(st.Y,st.M)+5,Math.min(ab(cy,cm),ab(st.Y,st.M)+11))),n=Math.max(4,Math.min(12,fin-ab(+f.slice(0,4),+f.slice(5))+1)),L=[];
   for(let k=fin-n+1;k<=fin;k++)L.push([Math.floor(k/12),k%12+1]);
   return{L,txt:n+' meses'}}
-function chBars(el){
-  const W=el.clientWidth,H=el.clientHeight;if(W<60)return;
+function chBars(el,W=el.clientWidth,H=el.clientHeight){
+  if(W<60)return;
   const ms=barMs().L,cy=now.getFullYear(),cm=now.getMonth()+1,A=ms.map(([y,m])=>recM(y,m)),mi=A.map(a=>SUM(a,'Ingreso')),mg=A.map(a=>SUM(a,'Gasto')),K=ms.length;
   if(!mi.some(v=>v>0)&&!mg.some(v=>v>0)){el.innerHTML=emptyH('chart','Sin datos todavía','');return}
   const fut=i=>ms[i][0]>cy||(ms[i][0]===cy&&ms[i][1]>cm),tk=ticks(0,Math.max(...mi,...mg,1)),top=tk.hi,nT=Math.round(top/tk.s),L=42,Rp=2,T=10,B=26,iw=W-L-Rp,ih=H-T-B,gw=iw/K,bw=Math.max(3,Math.min(22,gw*.3)),sep=Math.max(2,Math.min(4,bw*.2)),
@@ -1963,8 +2107,8 @@ function chBars(el){
     pick:i=>{if(i===sel)return;st.V='m';st.Y=ms[i][0];st.M=ms[i][1];st.lim=80;render();slide(0)}});
 }
 /* ahorro acumulado: parte de lo que llevabas al acabar el mes (o el año) anterior, para que se vea subir o bajar lo mismo que dice la cifra de arriba */
-function chCum(el){
-  const W=el.clientWidth,H=el.clientHeight;if(W<60)return;
+function chCum(el,W=el.clientWidth,H=el.clientHeight){
+  if(W<60)return;
   const mv=st.V==='m',y=st.Y,M=st.M,fk=firstYM(),start=mv?keyYM(y,M)+'-01':y+'-01-01',cy=now.getFullYear(),cm=now.getMonth()+1,v=[],xl=[''];let acc=0;
   for(const r of D.R){if(r.f>=start)break;acc+=netv(r)}const acc0=acc,hay=fk<start.slice(0,7);v.push(hay?acc0:null);
   if(mv){const n=dim(y,M),cur=isCurM(y,M),a=recM(y,M),dl=Array(n+1).fill(0),fd=!hay&&a.length?dayN(a[0]):1;for(const r of a)dl[dayN(r)]+=netv(r);if(!hay&&a.length)v[0]=fd===1?0:null;
@@ -1979,11 +2123,12 @@ function chCum(el){
   const P=idx.map(i=>[X(i),Yv(v[i])]),d=mono(P),e=P[P.length-1],yb=Yv(ini),deb=e[1]>yb;
   /* nivel de partida (si empiezas de cero, ya es la línea del 0) */
   if(hay)s+=`<line class="cbase" x1="${X(i0).toFixed(1)}" x2="${W-Rp}" y1="${yb.toFixed(1)}" y2="${yb.toFixed(1)}"/><text class="ax" x="${W-Rp}" y="${(yb+(deb?-6:14)).toFixed(1)}" text-anchor="end">al acabar ${mv?MES[(M+10)%12]:y-1}</text>`;
-  if(P.length>1)s+=`<path class="fadein" d="${d}L${e[0].toFixed(1)} ${T+ih}L${P[0][0].toFixed(1)} ${T+ih}Z" fill="url(#cgf)"/><path class="draw" d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" pathLength="1"/>`;
   const show=mv?[1,5,10,15,20,25,N-1].filter(i=>!nar||[1,10,20,N-1].includes(i)):[...Array(12).keys()].map(i=>i+1);
   for(const i of show)s+=`<text class="ax" x="${X(i).toFixed(1)}" y="${H-6}" text-anchor="middle">${mv?xl[i]:(nar?xl[i][0].toUpperCase():xl[i])}</text>`;
-  s+=`<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="9" style="fill:var(--accent);opacity:.16"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4.5" style="fill:var(--accent)"/><line class="cur" x1="0" x2="0" y1="${T}" y2="${T+ih}"/><circle class="cdot" r="5" cx="0" cy="0" style="stroke:var(--accent)"/></svg><div class="tt"></div>`;
-  el.innerHTML=s;const cv=$('#cumv');if(cv){const e=v[idx[idx.length-1]],dl=fix(Math.round((e-acc0)*100)/100),
+  /* la línea va en su propio dibujo, encima de los ejes: al entrar aparece de izquierda a derecha y los ejes no se mueven */
+  const capa=`<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  s+=`</svg><div class="rv">${capa}${P.length>1?`<path d="${d}L${e[0].toFixed(1)} ${T+ih}L${P[0][0].toFixed(1)} ${T+ih}Z" fill="url(#cgf)"/><path d="${d}" fill="none" style="stroke:var(--accent)" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`:''}</svg></div>${capa}<circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="9" style="fill:var(--accent);opacity:.16"/><circle cx="${e[0].toFixed(1)}" cy="${e[1].toFixed(1)}" r="4.5" style="fill:var(--accent)"/><line class="cur" x1="0" x2="0" y1="${T}" y2="${T+ih}"/><circle class="cdot" r="5" cx="0" cy="0" style="stroke:var(--accent)"/></svg><div class="tt"></div>`;
+  el.innerHTML=s;if(!sinAnim&&!aparte)descorre($('.rv',el),1000);const cv=$('#cumv');if(cv){const e=v[idx[idx.length-1]],dl=fix(Math.round((e-acc0)*100)/100),
     w=mv?(isCurM(y,M)?'este mes':'en '+MES[M-1]):(y===cy?'este año':'en '+y);
     cv.innerHTML=`${eur(e)}<small class="${dl>0?'pos':dl<0?'neg':''}">${dl>0?'+':''}${eur(dl)} ${w}</small>`}
   tips(el,{n:N,x:X,y:i=>Yv(v[i]),cy:i=>Yv(v[i]),ok:i=>i>=0&&i<N&&v[i]!=null,idx:x=>Math.round((x-L)/iw*(N-1)),
@@ -2000,73 +2145,177 @@ const noTr=(e,f)=>{e.style.transition='none';f();void e.offsetWidth;e.style.tran
 let dkT=0;function dkSet(on){const b=document.body;if(b.classList.contains('dk')===on)return;b.classList.add('dkt');b.classList.toggle('dk',on);clearTimeout(dkT);dkT=setTimeout(()=>b.classList.remove('dkt'),420)}
 function dockMode(on){const sh=$('#sh'),pn=$('#panel'),b=document.body,op=sh.classList.contains('open')&&!closing;
   noTr(pn,()=>sh.classList.toggle('dock',on));pn.setAttribute('aria-modal',String(!on));
-  if(op){dkSet(on);b.classList.toggle('lockscroll',!on);$('#app').inert=!on}if(!on)selRow(null)}
+  if(op){dkSet(on);b.classList.toggle('lockscroll',!on);inerte(!on)}if(!on)selRow(null)}
 let dockId=null;
 function selRow(id){dockId=id;$$('.row.sel').forEach(e=>{e.classList.remove('sel');e.removeAttribute('aria-current')});
   if(id!=null)$$(`#mvl .row[data-id="${id}"]`).forEach(e=>{e.classList.add('sel');e.setAttribute('aria-current','true')})}
 /* o.full: a pantalla completa en el iPhone, como la ficha de un movimiento o Apuntar (o.col: el color de arriba). Lo que se abre desde ella sigue igual */
 const hex3=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),mez=(a,b,t)=>'#'+hex3(a).map((x,i)=>Math.round(x+(hex3(b)[i]-x)*t).toString(16).padStart(2,'0')).join('');
-const osc=()=>/dark/.test(getComputedStyle(document.documentElement).colorScheme),haloT=c=>osc()?mez('#0e0e0f',c,.19):mez('#f5f4f1',c,.22);
+const osc=()=>FRC.osc===undefined?FRC.osc=/dark/.test(getComputedStyle(document.documentElement).colorScheme):FRC.osc,haloT=c=>osc()?mez('#0e0e0f',c,.19):mez('#f5f4f1',c,.22);
 /* el color de Apuntar mientras no eliges categoría: oro si es un gasto, verde si entra dinero y azul si es un traspaso */
 const COLT={Gasto:'#ab8f52',Ingreso:'#4c9169',Traspaso:'#5a83b5'},haloH=c=>`<i class="halow" id="halo" style="--t:${haloT(c)};--g:${c}" aria-hidden="true"><i class="halo"></i></i>`;
 function halo(c){const e=$('#halo');if(!e)return;e.style.setProperty('--t',haloT(c));e.style.setProperty('--g',c);if($('#panel').classList.contains('full'))franja(haloT(c))}
 function sheet(html,o){o=o||{};const sh=$('#sh'),pn=$('#panel'),was=sh.classList.contains('open')&&!closing,dk=!!o.dock&&st.tab==='movs'&&innerWidth>=1200,eraF=was&&pn.classList.contains('full'),ful=PH()&&(!!o.full||eraF),y0=was&&ful&&!eraF?pn.getBoundingClientRect().top:0;
   if(sh.classList.contains('dock')!==dk){if(was)dockMode(dk);else noTr(pn,()=>sh.classList.toggle('dock',dk))}
-  if(!was&&closing)endClose();if(pn.classList.contains('full')!==ful)noTr(pn,()=>pn.classList.toggle('full',ful));
+  if(!was&&closing)endClose();pn.classList.toggle('full',ful);
   $('#shc').innerHTML=html;pn.scrollTop=0;pn.classList.toggle('apx1',!!o.fijo&&ful);
   if(was){if(!RM()){if(y0>0)pn.animate([{transform:`translateY(${y0}px)`},{transform:'none'}],{duration:530,easing:EZ('sp')});else $('#shc').animate([{opacity:0,transform:'translateY(10px)'},{opacity:1,transform:'none'}],{duration:450,easing:EZ('sp')})}setDet(o.detent);if(dk&&!pn.contains(document.activeElement))shRet=document.activeElement}
   else{shRet=document.activeElement;const src=zf&&zf.isConnected&&PH()&&!RM()?zf:null;zsel=src?zf._sel:'';zsrc=src;zf=null;
-    pn.style.transform='';pn.classList.toggle('zm',!!src);pn.setAttribute('aria-modal',String(!dk));sh.classList.add('open');dkSet(dk);if(!dk){document.body.classList.add('lockscroll');$('#app').inert=true}
-    setDet(o.detent);if(!ful)back(true);if(src)zoomIn(src)}
+    pn.style.transform='';pn.classList.toggle('zm',!!src);pn.setAttribute('aria-modal',String(!dk));sh.classList.add('open');dkSet(dk);if(!dk){document.body.classList.add('lockscroll');inerte(true)}
+    setDet(o.detent);const bt=!src&&ful&&brote&&brote.isConnected&&conMov()?brote:null;brote=null;zbr=bt;if(src)zoomIn(src);else if(bt)brota(bt);if(!ful)back(true)}
   if(PH())franja(!ful?'#000000':$('#halo')?haloT(o.col||COLT.Gasto):getComputedStyle(pn).backgroundColor);
-  if(!pn.contains(document.activeElement))try{pn.focus({preventScroll:true})}catch(_){}}
+  /* el foco pasa a la ficha en cuanto se pinta: pedirlo antes obliga a recolocar otra vez */
+  const foco=()=>{if(shOpen()&&!closing&&!pn.contains(document.activeElement))try{pn.focus({preventScroll:true})}catch(_){}};if(PH())requestAnimationFrame(()=>requestAnimationFrame(foco));else foco()}
+/* con una ficha abierta, lo de detrás no se puede alcanzar con el teclado ni con VoiceOver. La ficha ya lo tapa: se marca cuando ha acabado de abrirse, que es caro; al cerrarla, se quita cuando ya se está moviendo (luego) */
+let inT=0;function inerte(on,luego){const a=$('#app');clearTimeout(inT);if(on&&PH())inT=setTimeout(()=>{if(shOpen()&&!closing)a.inert=true},620);else if(luego&&PH())inT=setTimeout(()=>{a.inert=false},34);else if(a.inert!==on)a.inert=on}
 /* dos alturas (media y completa) para las fichas largas, como las hojas de iOS */
 function setDet(want){const pn=$('#panel');det=null;detW=want?1:0;pn.classList.remove('dmed');
   if(!want||!PH()||pn.classList.contains('full')){pn.style.transform='';return}const h=pn.offsetHeight;if(h<innerHeight*.66){pn.style.transform='';return}
   det={off:h-Math.round(innerHeight*.58),s:'m'};pn.classList.add('dmed');pn.style.transform=`translateY(${det.off}px)`}
 function goDet(s){const pn=$('#panel');if(!det)return;det.s=s;pn.classList.toggle('dmed',s==='m');pn.style.transform=s==='m'?`translateY(${det.off}px)`:''}
-/* la ficha crece desde la fila que has tocado */
-function zoomIn(src){const pn=$('#panel'),s=src.getBoundingClientRect(),p=pn.getBoundingClientRect(),off=det?det.off:0,rd=pn.classList.contains('full')?'0px':'32px 32px 0px 0px',
-    dx=s.left-p.left,dy=s.top-p.top,cw=Math.max(0,p.width-s.width),ch=Math.max(0,p.height-s.height);
-  src.style.visibility='hidden';
-  const a=pn.animate([{transform:`translate(${dx}px,${dy+off}px)`,clipPath:`inset(0px ${cw}px ${ch}px 0px round 14px)`},{transform:`translate(0px,${off}px)`,clipPath:`inset(0px 0px 0px 0px round ${rd})`}],{duration:560,easing:EZ('sp')});
-  [$('#shc'),$('#grab')].forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:300,delay:90,easing:'ease-out',fill:'backwards'}));
-  const done=()=>{if(!closing)pn.classList.remove('zm')};a.finished.then(done,done)}
+/* la ficha crece desde la fila que has tocado y vuelve a ella. Lo que se ve de ella ([izquierda, arriba, derecha, abajo] de la pantalla) lo recortan cuatro ventanas, una dentro de otra, que solo se desplazan:
+   cada una pone una esquina redonda (abajo a la derecha, arriba a la izquierda, arriba a la derecha y abajo a la izquierda), y la ficha va al revés que ellas, a su sitio (x, y). Nada cambia de tamaño ni se redibuja */
+const MAR=20,Q1={x:0,y:0,k:1,o:1},Q0={x:0,y:0,k:1,o:0};let zo=null;   // lo que las ventanas son más grandes que la pantalla por cada lado (para que sus esquinas redondas queden fuera al acabar), y lo que se está moviendo ahora
+/* zo: de dónde a dónde (de, a), con qué muelle (mu, v: la velocidad con la que sale) y, en V, las piezas que viajan dentro: [pieza, de, a, tramo en el que se apaga o se enciende, a quién tapa, de dónde salió],
+   cada punto como {x, y, k: tamaño, o: opacidad}. mano: por dónde va (de 0 a 1), si lo lleva el dedo */
+const zoP=()=>zo.mano!=null?zo.mano:resorte(MU[zo.mu],0,1,zo.v,Math.min(zo.ms,Math.max(0,+zo.an[0].currentTime||0))/zo.ms*MU[zo.mu][2]),
+  /* al salir de un botón (g: 1 al abrir, -1 al volver) los lados de la derecha y de abajo, que ya están casi en el borde, llegan antes: así no asoman las esquinas que no son redondas */
+  zoL=(i,p,g)=>!g||i!==2&&i!==3?p:g>0?Math.min(1,p*3.2):1-Math.min(1,(1-p)*3.2),zoEn=(z,p)=>z.de.map((v,i)=>v+(z.a[i]-v)*zoL(i,p,z.g)),zoAhora=()=>zo&&zoEn(zo,zoP()),
+  viaP=([,d,a,t],p)=>({x:d.x+(a.x-d.x)*p,y:d.y+(a.y-d.y)*p,k:d.k+(a.k-d.k)*p,o:d.o+(a.o-d.o)*aca((p-t[0])/(t[1]-t[0]))}),
+  /* cómo se pone cada ventana, la ficha y cada pieza cuando va por p */
+  zoT=(z,p)=>{const[l,t,r,b,x,y]=zoEn(z,p),{W,H}=z;return[[r-W+MAR,b-H+MAR],[l-r+W,t-b+H],[r-l-W,0],[l-r+W,b-t-H],[x-l-MAR,y-b+H-MAR]].map(q=>({transform:`translate(${q[0].toFixed(2)}px,${q[1].toFixed(2)}px)`}))},
+  viaT=(v,p)=>{const q=viaP(v,p);return{transform:`translate(${q.x.toFixed(2)}px,${q.y.toFixed(2)}px) scale(${q.k.toFixed(4)})`,opacity:+q.o.toFixed(3)}};
+/* lo que mide la ventana de fuera. Se mira antes de poner nada: después obligaría a recolocar otra vez */
+const claT=()=>{const c=$('#cla');return[c.offsetWidth,c.offsetHeight]};
+/* vel: la velocidad que ya lleva (cuánto del camino por ms), al soltarla el dedo */
+function zoVa(de,a,mu,ms,fin,V=[],g=0,vel=0,[W,H]=claT()){const E=[$('#cla'),...$$('.clb'),$('#panel')],T=MU[mu][2],v=aca(vel*ms/T,0,.013),z={de,a,mu,ms,fin,V,g,v,E,W,H,mano:null},n=Math.round(ms/16),
+    PP=v?Array.from({length:n+1},(_,i)=>i===n?1:resorte(MU[mu],0,1,v,i/n*T)):pasos(mu,ms),F=PP.map(p=>zoT(z,p));if(zo)zoLibra();zo=z;
+  $('#sh').classList.add('zo');$('#sh').classList.toggle('vj',V.some(v=>v[0].className==='tapa'));z.an=E.map((e,i)=>e.animate(F.map(t=>t[i]),{duration:ms,fill:'forwards'}));
+  for(const v of V){if(v[4])v[4].style.visibility='hidden';z.an.push(v[0].animate(PP.map(p=>viaT(v,p)),{duration:ms,fill:'both'}))}
+  animUntil=Math.max(animUntil,performance.now()+ms);z.an[0].finished.then(()=>{if(zo===z)fin()},()=>{})}
+/* con el dedo: se quitan las animaciones y cada pieza se pone donde toca (en Safari, mover una animación parada no siempre se ve) */
+function zoMano(p){const z=zo;if(z.mano==null)z.pt=$('#panel').style.transform;z.mano=p;zoT(z,p).forEach((t,i)=>Object.assign(z.E[i].style,t));z.V.forEach(v=>Object.assign(v[0].style,viaT(v,p)));z.an.forEach(a=>a.cancel());z.an=[]}
+/* al soltarla sigue hacia donde iba, desde donde está */
+function zoSigue(vel){const z=zo,p=z.mano,q=1-p||1,t=x=>aca((x-p)/q);zoVa(zoAhora(),z.a,z.mu,z.ms,z.fin,z.V.map(v=>[v[0],viaP(v,p),v[2],[t(v[3][0]),Math.max(t(v[3][0])+.05,t(v[3][1]))],v[4],v[5]||v[1]]),0,vel/q)}
+const zoLibra=()=>{const z=zo;z.an.forEach(x=>x.cancel());if(z.mano==null)return;z.E.forEach(e=>e.style.transform='');$('#panel').style.transform=z.pt;z.V.forEach(v=>{v[0].style.transform=v[0].style.opacity=''})},
+  zoFin=()=>{if(!zo)return;zoLibra();zo.V.forEach(v=>{if(v[4])v[4].style.visibility=''});$$('.fan,.tapa,.dob,.gota',$('#panel')).forEach(e=>e.remove());zo=null;$('#sh').classList.remove('zo','vj')};
+/* dónde está de verdad un texto (sin el hueco que le sobre), recortado a lo que se ve; mas: si no cabe entero */
+const cajaT=e=>{const g=document.createRange();g.selectNodeContents(e);const r=g.getBoundingClientRect(),b=e.getBoundingClientRect();return{left:Math.max(r.left,b.left),top:r.top,width:Math.min(r.right,b.right)-Math.max(r.left,b.left),height:r.height,mas:r.width>b.width+1}};
+/* lo que viaja entre la fila y su ficha: el dibujo, el nombre y el importe. Cada uno sale justo encima del de la fila, con su tamaño, y acaba en el suyo; el importe y los nombres que en la fila van recortados
+   (o que en la ficha ocupan dos líneas) no son iguales en los dos sitios: van los dos juntos y uno se funde en el otro. R(rect) dice dónde está de verdad algo de la fila; O es lo que se desplaza la ficha al principio */
+function viajeros(src,R,O){const c=$('#shc'),f=$('.fic',c)||$('.shh',c),SM='.amt,.amt2 b,.huv,.cjv',SN='.rt b,.hut>b,.cjh>b',fila=src.matches('.row'),$1=s=>src.querySelector(s),fs=e=>parseFloat(getComputedStyle(e).fontSize),igual=(a,b)=>c0(num(a.textContent))===c0(num(b.textContent)),
+    m=$1(SM),n=$1(SN),t=$1('.tile'),h=$('#sht'),q=f&&$('.tile.fig,.tile',f),big=m&&[$('#fiv'),...$$('.stats b',c)].find(e=>e&&igual(e,m)),V=[],P=[],F=(f||c).getBoundingClientRect(),S0=R(src.getBoundingClientRect()),
+    color=(e,p='color')=>getComputedStyle(e)[p],pinta=e=>color(e)+color(e,'backgroundColor')+($('em',e)?1:''),
+    /* e es de la ficha: sale del sitio de lo de la fila (a) y va al suyo (z). ya, yz: la altura en la que casan (la línea base, si son textos; si no, el centro). fun: además, aparece */
+    pon=(e,a,z,izq,fun,ya=a.top+a.height/2,yz=z.top+z.height/2)=>{const b=e.getBoundingClientRect(),k=z.k;P.push(()=>{e.style.transformOrigin='0 0'});
+      V.push([e,{x:a.left+(izq?0:a.width/2)-b.left-O[0]-k*(z.left-b.left+(izq?0:z.width/2)),y:ya-b.top-O[1]-k*(yz-b.top),k,o:fun?0:1},Q1,fun?[.04,.44]:[0,1]])},
+    /* una copia de lo de la fila (g): sale de su sitio (a) y va al de la ficha (x, y, k: cuánto crece), apagándose (o, en el tramo ap) o hasta ocupar el de tapa */
+    copia=(g,a,z,ap=[0,.4],tapa)=>{g.classList.add('fan');g.setAttribute('aria-hidden','true');P.push(()=>f.append(g));V.push([g,{x:a.left-F.left-O[0],y:a.top-F.top-O[1],k:1,o:1},Object.assign({k:1,o:0},z,{x:z.x-F.left,y:z.y-F.top}),ap,tapa])},
+    /* lo mismo con un texto (s), con sus renglones si los tiene; z: adónde va lo alto y la izquierda de sus letras */
+    texto=(s,z,ap,tapa)=>{const g=document.createElement('span'),c=getComputedStyle(s),b=R(s.getBoundingClientRect()),a=R(cajaT(s)),k=z.k||1;if(s.closest('.money'))g.className='money';g.innerHTML=s.innerHTML;
+      Object.assign(g.style,letra(s),{lineHeight:c.lineHeight,whiteSpace:c.whiteSpace,textAlign:c.textAlign,width:(parseFloat(c.width)||b.width)+.03+'px'});copia(g,b,Object.assign(z,{x:z.x-k*(a.left-b.left),y:z.y-k*(a.top-b.top)}),ap,tapa)};
+  if(q&&t){const a=R(t.getBoundingClientRect()),z=q.getBoundingClientRect(),u=$(':scope>svg',t),w=$(':scope>svg',q),otro=pinta(t)!==pinta(q)||!!$('em',t);z.k=a.width/z.width;pon(q,a,z,0,otro);
+    /* si en la fila es de otro color, o lleva su insignia, el de la fila se funde con el de la ficha */
+    if(otro){const g=t.cloneNode(true);g.style.cssText+=`;margin:0;overflow:visible;width:${t.offsetWidth}px;height:${t.offsetHeight}px`;copia(g,a,{x:z.left,y:z.top,k:1/z.k})}
+    /* el dibujo de dentro no ocupa lo mismo en un círculo que en el otro */
+    if(u&&w){const g=+u.getAttribute('width')/t.offsetWidth/(+w.getAttribute('width')/q.offsetWidth);if(g>0&&Math.abs(g-1)>.02)V.push([w,{x:0,y:0,k:g,o:1},Q1,[0,1]])}}
+  if(h&&n){const g=cajaT(n),a=R(g),z=cajaT(h),dif=g.mas||g.height>fs(n)*1.9||z.height>fs(h)*1.9||n.textContent!==h.textContent||color(n)!==color(h),ba=sube(n),bz=z.top+sube(h);z.k=dif?fs(n)/fs(h):a.width/z.width;
+    pon(h,a,z,1,dif,a.top+ba,bz);if(dif)texto(n,{x:z.left,y:bz-ba/z.k,k:1/z.k})}
+  if(m&&big){const a=R(cajaT(m)),z=cajaT(big),ba=sube(m),bz=z.top+sube(big),k=z.width/a.width,al={x:z.left,y:bz-ba*k,k};z.k=1/k;if(big.id==='fiv'){pon(big,a,z,0,1,a.top+ba,bz);texto(m,al)}else texto(m,Object.assign(al,{o:1}),[0,1],big)}
+  /* la segunda línea de la fila solo se apaga, sin separarse del nombre o del importe */
+  if(fila)for(const[s2,u,w]of[[$1('.rt small'),n,h],[$1('.amt2 small'),m,big]])if(s2&&u&&w){const a=R(cajaT(s2)),b=R(cajaT(u)),z=cajaT(w);texto(s2,{x:z.left+a.left-b.left,y:z.top+a.top-b.top},[0,.22])}
+  /* si no es una fila (un objetivo, una tarjeta), lo demás que lleve se funde entero con la ficha */
+  if(!fila){const g=src.cloneNode(true),fuera=[m&&big&&SM,n&&h&&SN,q&&t&&'.tile'].filter(Boolean).map(x=>g.querySelector(x));g.removeAttribute('data-act');g.classList.add('dob');g.style.cssText+=`;visibility:visible;width:${S0.width}px;height:${S0.height}px`;fuera.forEach(e=>{if(e)e.style.visibility='hidden'});P.push(()=>c.append(g));V.push([g,Q1,Q0,[.02,.4]])}
+  /* y el fondo de la ficha, que se enciende en cuanto sale y se apaga justo al llegar: al principio y al final, lo que se ve debajo es la tarjeta de verdad */
+  const g=document.createElement('i');g.className='tapa';g.style.background=color($('#panel'),'backgroundColor');P.push(()=>c.prepend(g));V.push([g,Q0,Q1,[0,.16]]);
+  P.forEach(p=>p());return V}
+/* lo que hay desde lo alto de un texto hasta su línea base (el navegador lo redondea): con ella casan dos textos de distinto tamaño sin que ninguno suba ni baje */
+const ASC={},sube=e=>{const c=getComputedStyle(e),k=`${c.fontWeight} ${c.fontSize} ${c.fontFamily}`;if(!(k in ASC)){const x=document.createElement('canvas').getContext('2d');x.font=k;ASC[k]=Math.round(x.measureText('0').fontBoundingBoxAscent||parseFloat(c.fontSize)*.95)}return ASC[k]};
+/* las esquinas del hueco, como las de lo que se toca si son más pequeñas (un día del calendario) */
+const radio=e=>{const r=parseFloat(getComputedStyle(e).borderTopLeftRadius)||0,s=$('#sh').style;if(r&&r<18)s.setProperty('--zr',r+'px');else s.removeProperty('--zr')};
+/* la letra de un texto, para que su copia sea igual fuera de su sitio */
+const letra=e=>{const c=getComputedStyle(e),o={};for(const p of['fontFamily','fontSize','fontWeight','fontVariantNumeric','fontFeatureSettings','letterSpacing','color'])o[p]=c[p];return o};
+/* las piezas de un solo uso se reconocen por lo que ponen, para seguir desde donde estaban si se cierra a mitad */
+const deUso=e=>e.matches('.fan,.tapa,.dob,.gota')?e.className+e.textContent:e;
+/* el resto de la ficha, que solo aparece y desaparece */
+function otros(V){const Q=new Set(V.map(v=>v[0])),L=[],mira=e=>{for(const c of e.children){if(Q.has(c)||c.matches('.fan,.tapa,.dob,.gota'))continue;if([...Q].some(q=>c.contains(q)))mira(c);else L.push(c)}};if(!V.length)return[$('#shc'),$('#grab')];mira($('#shc'));return[...L,$('#grab')]}
+function zoomIn(src){const pn=$('#panel'),s=src.getBoundingClientRect(),p=pn.getBoundingClientRect(),off=det?det.off:0,top=p.top-off,W=innerWidth,H=innerHeight,O=[s.left-p.left,s.top-top-off],T=claT();radio(src);const V=viajeros(src,r=>r,O);src.style.visibility='hidden';
+  zoVa([s.left,s.top,s.right,s.bottom,s.left-p.left,s.top-top],[-MAR,p.top-MAR,W+MAR,H+MAR,0,off],'sp',560,()=>{zoFin();if(!closing)pn.classList.remove('zm')},V,0,0,T);
+  otros(V).forEach(e=>e.animate([{opacity:0},{opacity:1}],{duration:300,delay:90,easing:'ease-out',fill:'backwards'}))}
+/* Apuntar sale del botón que se ha tocado (el +, o uno de los redondos de Inicio): su hueco crece desde él hasta llenar la pantalla. Las teclas están en su sitio desde el primer momento: solo se van descubriendo.
+   Al cerrar sin guardar vuelve al botón, y al guardar se recoge en lo que ha cambiado: la fila nueva o la cifra */
+let brote=null,zbr=null;
+/* el hueco del que sale: el cuadrado que cabe dentro del botón redondo, para que sus esquinas no asomen */
+const hueco=b=>{const r=b.getBoundingClientRect(),x=r.left+r.width/2,y=r.top+r.height/2,z=Math.min(b.offsetWidth,b.offsetHeight)*.354;return[x-z,y-z,x+z,y+z]};
+/* el color y el dibujo del botón, por encima, que se funden con la pantalla */
+function gota(b){const g=document.createElement('i'),r=b.getBoundingClientRect(),s=$('svg',b),f=$('.fbg',b);g.className='gota';g.setAttribute('aria-hidden','true');g.style.background=getComputedStyle(f||b).backgroundColor;
+  if(s){const c=s.cloneNode(true),z=s.getBoundingClientRect();c.style.cssText=`position:absolute;left:${r.left+r.width/2-s.clientWidth/2}px;top:${r.top+r.height/2-s.clientHeight/2}px;color:${getComputedStyle(s).color}`;g.append(c)}$('#panel').append(g);return g}
+const TODA=()=>[-MAR,-MAR,innerWidth+MAR,innerHeight+MAR,0,0];
+function brota(b){const pn=$('#panel'),T=claT(),de=[...hueco(b),0,0],a=TODA(),g=gota(b);pn.classList.add('zm');$('#sh').classList.add('gt');zoVa(de,a,'sp',500,()=>{zoFin();if(!closing)pn.classList.remove('zm')},[[g,Q1,Q0,[.04,.36]]],b.matches('.fab')?1:0,0,T)}
+/* se recoge en un sitio: {e: la fila o la tarjeta, m: el importe, t: el dibujo} o, sin nada, en el botón del que salió */
+function recoge(d,o){const sh=$('#sh'),pn=$('#panel'),tk=++ztok,m=zoAhora(),cy=m?0:new DOMMatrix(getComputedStyle(pn).transform).m42,sc=$('.scrim'),so=+getComputedStyle(sc).opacity,mv=zo?new Map(zo.V.map(v=>[deUso(v[0]),viaP(v,zoP())])):null,b=d?null:zbr;closing=true;
+  zoFin();pn.getAnimations().forEach(x=>x.cancel());pn.style.transform='';pn.classList.add('zm');sh.classList.add('cer');sh.classList.toggle('gt',!!b);const V=[],W=innerWidth,H=innerHeight;let a;
+  if(b){const g=gota(b);V.push([g,mv&&mv.get(deUso(g))||Q0,Q1,[.72,.97],,Q0]);a=hueco(b)}
+  else{radio(d.e);const R=quedara(),e=R(d.e.getBoundingClientRect()),big=$('#fmv'),chip=$('#cchips .on .tile'),f=$('.apu',pn)||pn,F=f.getBoundingClientRect(),
+      doble=(y,r)=>{const c=y.cloneNode(true);c.removeAttribute('id');c.classList.add('fan');c.style.cssText+=`;margin:0;width:${r.width+1}px;height:${r.height}px;visibility:visible;overflow:visible`;Object.assign(c.style,letra(y),{lineHeight:getComputedStyle(y).lineHeight});return c};
+    a=[e.left,e.top,e.right,e.bottom];
+    /* el importe grande de Apuntar y el dibujo de la categoría van encogiendo hasta los de la fila y se funden con ellos. Si acaba en una cifra, entra en ella y desaparece */
+    const caja=x=>x.matches('.tile')?x.getBoundingClientRect():cajaT(x),alto=(x,q)=>x.matches('.tile')?q.height/2:sube(x),par=(x,y,cifra)=>{if(!x||!y)return;const p=caja(x),r=R(caja(y)),b=x.getBoundingClientRect(),k=cifra?Math.min(.55,r.height/p.height):r.width/p.width,hp=alto(x,p),hr=alto(y,r);x.style.transformOrigin='0 0';
+      V.push([x,Q1,{x:r.left+r.width/2-b.left-k*(p.left-b.left+p.width/2),y:r.top+hr-b.top-k*(p.top-b.top+hp),k,o:0},cifra?[.5,.84]:[.5,.9]]);if(cifra)return;
+      const d=R(y.getBoundingClientRect()),c=doble(y,d),q=1/k;pn.append(c);V.push([c,{x:p.left+p.width/2-q*(r.left-d.left+r.width/2)-F.left,y:p.top+hp-q*(r.top-d.top+hr)-F.top,k:q,o:0},{x:d.left-F.left,y:d.top-F.top,k:1,o:op},[.4,.84],y])},op=+getComputedStyle(d.e).opacity;   // mientras se guarda, la fila va atenuada: lo que llega a ella, también
+    par(big,d.m,!d.fila);if(d.t)par(chip,d.t);
+    const g=document.createElement('i');g.className='tapa';g.style.background=getComputedStyle(pn).backgroundColor;$('#shc').prepend(g);V.push([g,Q1,Q0,d.fila?[.6,.96]:[.6,.94]])}
+  zoVa(m||[-MAR,cy-MAR,W+MAR,H+MAR,0,cy],[...a,0,0],'sps',b?400:460,()=>{if(tk===ztok&&closing)endClose()},V,b&&b.matches('.fab')?-1:0,o&&o.vel);
+  otros(V).forEach(e=>{const op=+getComputedStyle(e).opacity;e.getAnimations().forEach(x=>x.cancel());e.animate([{opacity:op},{opacity:0}],{duration:b?260:170,fill:'forwards'})});
+  sc.getAnimations().forEach(x=>x.cancel());sc.animate([{opacity:so},{opacity:0}],{duration:360,fill:'forwards'})}
+/* en qué se recoge lo que se acaba de guardar: en su fila, si se ve; si no, en la cifra de esta pantalla que haya cambiado (cif: lo que ponía antes) */
+const cifras=c=>{const v=$('#v-'+st.tab),g=pgAct();return st.tab==='inicio'?[[$('.hero .big',g),$('.hero',g)]]:st.tab==='movs'?[[$('.mc[aria-pressed=true] b',v),$('.mc[aria-pressed=true]',v)]]:st.tab==='planes'?$$('.bud',v).filter(e=>e.dataset.c===c).map(e=>[$('b.num',e),e]):[[$('[data-an=v]',v),$('.anc',v)]]},
+  cifT=e=>{if(!e)return'';const c=e.cloneNode(true);$$('x-dg',c).forEach(x=>x.replaceWith(x.textContent));return c.textContent};
+function destino(id,c,cif){const g=pgAct(),v=g||$('#v-'+st.tab),tope=g?g.getBoundingClientRect().top:st.tab==='movs'&&scrollY>4?($('.mvh')||{offsetHeight:0}).offsetHeight:0,ve=e=>{if(!e)return false;const r=e.getBoundingClientRect();return r.height>0&&r.top>=tope-1&&r.bottom<=innerHeight-88&&r.left>=-1&&r.right<=innerWidth+1};
+  const f=$(`.row[data-id="${id}"]`,v);if(ve(f))return{e:f,m:$('.amt,.amt2 b',f),t:$('.tile',f),fila:1};
+  const k=cifras(c).find(([m,e],i)=>m&&ve(e)&&cifT(m)!==cif[i]);return k?{e:k[1],m:k[0]}:null}
 /* el panel de detrás se encoge y se oscurece, como en iOS */
-let bkT=0,bkY=0;
+let bkT=0,bkY=0,satV=null;
+/* lo que mide la franja de la hora cuando la app la pinta (se mide una vez y al girar) */
+function satH(){if(satV==null){const p=document.createElement('i');p.style.cssText='position:fixed;top:0;height:var(--sat);visibility:hidden';document.body.append(p);satV=p.offsetHeight;p.remove()}return satV}
 /* dónde está una pieza sin contar lo que se haya encogido: si la ficha anterior aún se está cerrando, medirla tal cual dejaba una franja a un lado */
 const sitio=e=>{let x=0,y=0;for(;e;e=e.offsetParent){x+=e.offsetLeft;y+=e.offsetTop}return[x,y]};
-function back(on){const m=$('#main'),tb=$('.tabbar'),b=document.body;if(on&&(!PH()||RM()))return;clearTimeout(bkT);
-  if(on){const y=scrollY,[izq,top]=sitio(m),pr=document.createElement('i');
-    /* el borde de arriba del fondo queda 12 px por encima de la ficha a altura completa, como en iOS */
-    pr.style.cssText='position:fixed;top:0;height:var(--sat);visibility:hidden';b.append(pr);const sat=pr.offsetHeight;pr.remove();const cy=bkY=(sat+14)/(1-.93);
-    const fo=$('#fondos').style;fo.position='absolute';fo.top=y-top+'px';fo.left=-izq+'px';fo.right='auto';fo.width=innerWidth+'px';
-    m.style.transformOrigin=`50% ${y+cy-top}px`;m.style.clipPath=`inset(${Math.max(0,y-top)}px 0px ${Math.max(0,top+m.offsetHeight-y-innerHeight)}px 0px round 18px)`;m.style.background='var(--bg)';
-    [tb,$('.fab'),$('.velo')].forEach(e=>{if(e)e.style.transformOrigin=`50% ${cy-e.offsetTop}px`});
-    void m.offsetWidth;b.classList.add('shp')}
-  else{b.classList.remove('shp');bkT=setTimeout(()=>{m.style.clipPath=m.style.background=m.style.transformOrigin='';$('#fondos').removeAttribute('style');[tb,$('.fab'),$('.velo')].forEach(e=>{if(e)e.style.transformOrigin=''})},620)}}
+function back(on){const m=$('#main'),b=document.body,Q=[$('.tabbar'),$('.fab'),$('.velo')].filter(Boolean);if(on&&(!PH()||RM()))return;clearTimeout(bkT);
+  if(on){const y=scrollY,[izq,top]=sitio(m),W=innerWidth,H=innerHeight,h=m.offsetHeight,T=Q.map(e=>e.offsetTop),
+      /* el borde de arriba del fondo queda 12 px por encima de la ficha a altura completa, como en iOS */
+      cy=bkY=(satH()+14)/(1-.93),fo=$('#fondos').style;
+    fo.position='absolute';fo.top=y-top+'px';fo.left=-izq+'px';fo.right='auto';fo.width=W+'px';
+    m.style.transformOrigin=`50% ${y+cy-top}px`;m.style.clipPath=`inset(${Math.max(0,y-top)}px 0px ${Math.max(0,top+h-y-H)}px 0px round 18px)`;m.style.background='var(--bg)';
+    Q.forEach((e,i)=>e.style.transformOrigin=`50% ${cy-T[i]}px`);b.classList.add('shp')}
+  else{b.classList.remove('shp');bkT=setTimeout(()=>{m.style.clipPath=m.style.background=m.style.transformOrigin='';$('#fondos').removeAttribute('style');Q.forEach(e=>e.style.transformOrigin='')},620)}}
+/* dónde quedará algo de la página cuando recupere su tamaño, si una ficha a media altura la tenía encogida */
+function quedara(){const k=new DOMMatrix(getComputedStyle($('#main')).transform).a||1,x=innerWidth/2,y=k<1&&bkY?bkY:innerHeight/2;return r=>{const q={left:x+(r.left-x)/k,top:y+(r.top-y)/k,width:r.width/k,height:r.height/k};q.right=q.left+q.width;q.bottom=q.top+q.height;return q}}
 function closeSheet(o){const sh=$('#sh');if(!sh.classList.contains('open')||closing)return;const pn=$('#panel');
-  const t=zsel&&!(o&&(o.v||o.plain))&&PH()&&!RM()?document.querySelector(zsel):null,t0=t&&t.getBoundingClientRect(),
-    /* la fila se mide como quedará cuando el fondo recupere su tamaño */
-    k=t0?new DOMMatrix(getComputedStyle($('#main')).transform).a||1:1,cx=innerWidth/2,cy0=k<1&&bkY?bkY:innerHeight/2,
-    tr=t0&&{left:cx+(t0.left-cx)/k,top:cy0+(t0.top-cy0)/k,width:t0.width/k,height:t0.height/k};tr&&(tr.bottom=tr.top+tr.height);
-  document.body.classList.remove('lockscroll');dkSet(false);$('#app').inert=false;back(false);selRow(null);franja('');
+  const t=zsel&&!(o&&o.plain)&&conMov()?document.querySelector(zsel):null,R=t&&quedara(),tr=t&&R(t.getBoundingClientRect());
+  document.body.classList.remove('lockscroll');dkSet(false);inerte(false,1);back(false);selRow(null);franja('');
+  if(conMov()&&pn.classList.contains('full')&&(o&&o.en||zbr&&zbr.isConnected&&zbr.getClientRects().length&&!(o&&o.plain))){recoge(o&&o.en,o);if(shRet&&document.contains(shRet)&&FINE())try{shRet.focus({preventScroll:true})}catch(_){}return}
   /* solo si la fila se ve (no escondida bajo la barra de arriba ni bajo la de pestañas) */
   const gp=t&&t.closest('.pg'),tope=gp?gp.getBoundingClientRect().top:PH()?0:$('#top').offsetHeight;
   if(tr&&tr.width&&tr.bottom>tope+8&&tr.top<innerHeight-(PH()?96:40)&&(!gp||gp.hasAttribute('data-on'))){
     /* vuelve a la fila de la que salió */
-    closing=true;const tk=++ztok,cs=getComputedStyle(pn),fT=cs.transform&&cs.transform!=='none'?cs.transform:'translate(0px,0px)',
-      fC=cs.clipPath&&cs.clipPath!=='none'?cs.clipPath:`inset(0px 0px 0px 0px round ${pn.classList.contains('full')?'0px':'32px 32px 0px 0px'})`;
-    pn.getAnimations().forEach(x=>x.cancel());pn.classList.add('zm');
-    const p=pn.getBoundingClientRect(),cy=new DOMMatrix(getComputedStyle(pn).transform).m42;
-    const a=pn.animate([{transform:fT,clipPath:fC},{transform:`translate(${tr.left-p.left}px,${tr.top-p.top+cy}px)`,clipPath:`inset(0px ${Math.max(0,p.width-tr.width)}px ${Math.max(0,p.height-tr.height)}px 0px round 14px)`}],{duration:440,easing:EZ('sps'),fill:'forwards'});
-    [[$('#shc'),180],[$('#grab'),180],[$('.scrim'),400]].forEach(([e,ms])=>{const op=+getComputedStyle(e).opacity;e.getAnimations().forEach(x=>x.cancel());e.animate([{opacity:op},{opacity:0}],{duration:ms,fill:'forwards'})});
-    zt=t;t.style.visibility='hidden';const fin=()=>{if(tk===ztok&&closing)endClose()};a.finished.then(fin,fin)}
+    closing=true;const tk=++ztok,m=zoAhora(),cy=m?0:new DOMMatrix(getComputedStyle(pn).transform).m42,O=[[$('#shc'),180],[$('#grab'),180],[$('.scrim'),400]].map(([e,ms])=>[e,ms,+getComputedStyle(e).opacity]);
+    const mv=zo?new Map(zo.V.map(v=>[deUso(v[0]),viaP(v,zoP())])):null;
+    zoFin();pn.getAnimations().forEach(x=>x.cancel());pn.classList.add('zm');
+    /* de dónde sale: de donde esté, también a medio abrir o a media altura */
+    const p=pn.getBoundingClientRect(),off=new DOMMatrix(getComputedStyle(pn).transform).m42,top=p.top-off,
+      V=pn.scrollTop<90?viajeros(t,R,[tr.left-p.left,tr.top-top-off]).map(([e,d,a,q,x])=>[e,mv&&mv.get(deUso(e))||a,d,d.o===a.o?[0,1]:q[1]<.3?[.8,1]:[.42,.88],x,a]):[];
+    zoVa(m||[-MAR,top+cy-MAR,innerWidth+MAR,innerHeight+MAR,0,cy],[tr.left,tr.top,tr.left+tr.width,tr.bottom,tr.left-p.left,tr.top-top],'sps',440,()=>{if(tk===ztok&&closing)endClose()},V,0,o&&(o.vel||o.v/Math.max(240,Math.abs(tr.top-top-cy))||0));
+    (V.length?[...otros(V).map(e=>[e,150,1]),O[2]]:O).forEach(([e,ms,op])=>{e.getAnimations().forEach(x=>x.cancel());e.animate([{opacity:op},{opacity:0}],{duration:ms,fill:'forwards'})});zt=t;t.style.visibility='hidden'}
   else{if(o&&o.v>0&&!RM()){const left=Math.max(60,pn.offsetHeight-(o.dy||0)),ms=Math.round(Math.max(160,Math.min(380,left/o.v)));pn.style.transition=`transform ${ms}ms cubic-bezier(.25,.6,.35,1)`;setTimeout(()=>{pn.style.transition=''},ms+40)}
-    pn.getAnimations().forEach(x=>x.cancel());sh.classList.remove('open');pn.style.transform='';pn.classList.remove('zm','dmed');det=null;const z=zsrc;zsrc=null;zsel='';if(z)setTimeout(()=>{z.style.visibility=''},260)}
+    zoFin();pn.getAnimations().forEach(x=>x.cancel());sh.classList.remove('open');pn.style.transform='';pn.classList.remove('zm','dmed');det=null;const z=zsrc;zsrc=null;zsel='';if(z)setTimeout(()=>{z.style.visibility=''},260)}
   if(shRet&&document.contains(shRet)&&FINE())try{shRet.focus({preventScroll:true})}catch(_){}}
-function endClose(){const sh=$('#sh'),pn=$('#panel');ztok++;sh.classList.add('nz');sh.classList.remove('open');
-  [pn,$('#shc'),$('#grab'),$('.scrim')].forEach(e=>e.getAnimations().forEach(x=>x.cancel()));
+/* se estaba cerrando y el dedo la ha llevado de vuelta: se abre otra vez desde donde está */
+function reabre(vel){const pn=$('#panel'),m=zoAhora(),z=zo,q=zoP();closing=false;ztok++;$('#sh').classList.remove('cer');const V=z.V.map(v=>[v[0],viaP(v,q),v[5]||v[1],v[3][0]===0&&v[3][1]===1?[0,1]:[.04,.5],v[4]]);
+  if(zt){zsrc=zt;zt=null}zoLibra();zo=null;const ful=pn.classList.contains('full'),off=det?det.off:0,top=pn.getBoundingClientRect().top-(new DOMMatrix(getComputedStyle(pn).transform).m42);
+  document.body.classList.add('lockscroll');inerte(true);if(!ful)back(true);zoVa(m,[-MAR,top+off-MAR,innerWidth+MAR,innerHeight+MAR,0,off],'sp',460,()=>{zoFin();if(!closing)pn.classList.remove('zm')},V,z.g?1:0,(vel||0)/(q||1));
+  [...otros(V),$('.scrim')].forEach(e=>{const o=+getComputedStyle(e).opacity;e.getAnimations().forEach(x=>x.cancel());e.animate([{opacity:o},{opacity:1}],{duration:220,easing:'ease-out'})});franja(ful?($('#halo')?$('#halo').style.getPropertyValue('--t'):getComputedStyle(pn).backgroundColor):'#000000')}
+function endClose(){const sh=$('#sh'),pn=$('#panel');ztok++;sh.classList.add('nz');sh.classList.remove('open','gt','cer');zoFin();zbr=null;
+  [pn,$('#shc'),$('#grab'),$('.scrim'),...$$('#shc *')].forEach(e=>e.getAnimations().forEach(x=>x.cancel()));
   pn.classList.remove('zm','dmed');pn.style.transform='';det=null;if(zsrc)zsrc.style.visibility='';if(zt)zt.style.visibility='';zsrc=zt=null;zsel='';closing=false;
   requestAnimationFrame(()=>requestAnimationFrame(()=>sh.classList.remove('nz')))}
 const shOpen=()=>$('#sh').classList.contains('open');
@@ -2172,11 +2421,23 @@ function tecla(k,mudo){const i=$(fm.foco==='fp'?'#fp':'#fm');if(!i)return;let v=
 const importe=q=>r2(Math.abs(num(($(q)||{}).value)))||0;
 /* la pantalla de Apuntar, al día: el importe grande con su coma pequeña, las dos cifras de un compartido, el detalle, la fecha y el botón */
 function pintaM(){if(!fm||!fm.mm||!$('#mf.apu'))return;const fp=fm.foco==='fp',i=$(fp?'#fp':'#fm'),v=i.value,bien=/^\d*(,\d*)?$/.test(v),[e,d]=v.split(','),b=$('#fmv'),neg=fm.t==='Gasto'&&fm.neg;
-  $('#fm').hidden=fp;$('#fp').hidden=!fp;b.classList.toggle('vac',v==='');b.classList.toggle('larg',(e||'').length>5);b.innerHTML=(neg?'+':'')+(bien?NF0S.format(+(e||0)):esc(v))+`<small>${bien&&d!==undefined?','+d:''}\u00a0€</small>`;
+  $('#fm').hidden=fp;$('#fp').hidden=!fp;b.classList.toggle('vac',v==='');b.classList.toggle('larg',(e||'').length>5);const H=(neg?'+':'')+(bien?NF0S.format(+(e||0)):esc(v))+`<small>${bien&&d!==undefined?','+d:''}\u00a0€</small>`;if(b._h!==H){const ya=b._h!==undefined&&b._f===fm.foco;b._h=H;b._f=fm.foco;if(ya&&conMov())tecleada(b,H);else b.innerHTML=H}
   $$('#fdos button').forEach(x=>{const on=x.dataset.k===fm.foco;x.classList.toggle('on',on);x.setAttribute('aria-pressed',String(on))});$('#fdA').textContent=eur(importe('#fm'));$('#fdB').textContent=$('#fp').value?eur(importe('#fp')):'—';
   const det=$('#fs').value.trim(),nt=$('#fn').value.trim(),f=$('#ff').value,tr=fm.t==='Traspaso',P=(k,i,t,a='apm')=>`<button type="button" class="pas" data-act="${a}" data-k="${k}">${ic(i,16,2.3)}<span>${esc(t)}</span></button>`,ntv=/^Apple Pay: /.test(nt)?'':nt,tx=fm.dv||tr?ntv:det||ntv;
   $('#apx').innerHTML=(tr&&!fm.dv?P('','swap',fm.dir>0?'Sale de tu cuenta':'Entra en tu cuenta','girar'):'')+P('det',tx?'lapiz':'plus',tx||(fm.dv?'Quién':tr?'Nota':'Detalle'))+P('fecha','cal',f?diaC(f):'Fecha')+(neg?P('','x','Devolución','norefe'):'');
   dice();txtSave()}
+/* al teclear, la cifra nueva entra y las demás le hacen sitio; al borrar, la última se va. Cada letra se reconoce por su puesto (las cifras, contando desde la izquierda; los puntos, desde la derecha) */
+let teT=0;
+function tecleada(b,H){const lee=()=>{const L=[],w=document.createTreeWalker(b,NodeFilter.SHOW_TEXT);let n,dec=0,i=0;while(n=w.nextNode()){if(n.parentElement.closest('.ide'))continue;for(let k=0;k<n.length;k++){const c=n.data[k],g=document.createRange();g.setStart(n,k);g.setEnd(n,k+1);const r=g.getBoundingClientRect();
+      if(c===',')dec=1;L.push({c,k:c==='.'?'p':/\d/.test(c)?(dec?'e':'d')+i++:c===','?'c':'z'+c,x:r.left,y:r.top,n:n.parentElement});if(c===',')i=0}}let p=0;for(let j=L.length;j--;)if(L[j].k==='p')L[j].k='p'+p++;return L};
+  const A=lee(),vac=b.classList.contains('vac');b.innerHTML=H;const t=document.createTreeWalker(b,NodeFilter.SHOW_TEXT),T=[];let n;while(n=t.nextNode())T.push(n);const S=[];for(const x of T){const f=document.createDocumentFragment();for(const c of x.data){const s=document.createElement('x-cf');s.textContent=c;f.append(s);S.push(s)}x.replaceWith(f)}
+  const B=lee(),M=new Map(A.map(a=>[a.k,a])),V=new Set(B.map(q=>q.k+q.c)),O={duration:300,easing:SPB},R=b.getBoundingClientRect();
+  B.forEach((q,i)=>{const a=M.get(q.k);if(a&&a.c===q.c){if(Math.abs(a.x-q.x)>.4)S[i].animate([{transform:`translateX(${(a.x-q.x).toFixed(2)}px)`},{transform:'none'}],O)}
+    else S[i].animate(pasos('spb',420,24).map(p=>({opacity:Math.min(1,p*1.6),transform:`translateY(${(16*(1-p)).toFixed(2)}px) scale(${(.72+.28*p).toFixed(3)})`})),{duration:420})});
+  /* la que se quita, apagándose donde estaba */
+  if(!vac)for(const a of A)if(!V.has(a.k+a.c)&&/[\d,]/.test(a.c)){const g=document.createElement('span'),cs=a.n;g.className='ide';g.dataset.c=a.c;g.style.cssText=`left:${(a.x-R.left).toFixed(1)}px;top:${(a.y-R.top).toFixed(1)}px`;(cs.isConnected?cs:a.k[0]==='d'?b:$('small',b)||b).append(g);g.animate([{opacity:1},{opacity:0,transform:'translateY(10px) scale(.8)'}],{duration:150,easing:'ease-in',fill:'forwards'})}
+  /* quieta, vuelve a ser un texto normal */
+  clearTimeout(teT);teT=setTimeout(()=>{if(b.isConnected&&b._h===H)b.innerHTML=H},460)}
 /* debajo del importe: lo que te quedará en ese presupuesto o cómo quedará tu saldo */
 function dice(){const e=$('#fdice');if(!e||!fm)return;const m=importe('#fm'),f=$('#ff').value,t=fm.t,sh=fm.comp&&t==='Gasto'&&!fm.neg,pv=sh?$('#fp').value.trim():'',pt=importe('#fp'),pok=!sh||(pv!==''&&c0(pt)<c0(m)),v=sh?pt:m;let h='',h1='',mal=false;
   if(fm.dv)h='No cuenta como ingreso';
@@ -2208,7 +2469,7 @@ function setType(t,user){fm.t=t;fmWarn('');$$('#tseg button').forEach(b=>{const 
   if(!fm.mm)i.hidden=!v0||inV();
   $('#fcl').textContent=fm.mm?(tr?'Otra cuenta':'Otra categoría'):tr?'Otra cuenta':'Categoría';i.placeholder=tr?'Cuenta ahorro, efectivo…':fm.mm?'Escríbela':'Otra categoría…';
   const td=$('#tdir');if(td)td.hidden=!tr||fm.dv;$('#fsw').hidden=tr||fm.dv;const w=$('#frefw');if(w)w.hidden=t!=='Gasto';if(user&&fm.mm)apm('');syncTr();syncChips();
-  if(fm.mm){const b=$('#cchips .on'),k=$('#cchips');if(b)k.scrollLeft=b.offsetLeft-(k.clientWidth-b.offsetWidth)/2;else k.scrollLeft=0}}
+  if(fm.mm){const b=$('#cchips .on'),k=$('#cchips');if(b)k.scrollLeft=b.offsetLeft-(k.clientWidth-b.offsetWidth)/2;else if(user)k.scrollLeft=0}}
 function syncTr(){$$('#tdir button').forEach(b=>b.classList.toggle('on',+b.dataset.td===fm.dir));const s=$('#frefw .sw');if(s)s.checked=fm.neg;$('#amtw').classList.toggle('rf',fm.t==='Gasto'&&fm.neg);syncComp()}
 /* gasto compartido: el interruptor (solo en gastos que no son devoluciones), tu parte y lo que te deben */
 function syncComp(focus){const on=D.ver>=5&&fm.t==='Gasto'&&!fm.neg&&!fm.dv,show=on&&!!fm.comp;
@@ -2271,15 +2532,15 @@ async function saveMov(){
   if(wc){d.monto=String(m);d.parte=String(pt);d.etiqueta=etq(d.notas,d.subcategoria,c,f)}else if(sh)d.sinCompartir=true;
   try{
     if(!r&&!v6()){if(fm.cayo){if(!await load(true))throw netErr();if(iguales(d)>fm.n0){closeSheet();toast('Ya estaba guardado');return}}else fm.n0=iguales(d)}   /* con un script anterior, antes de repetir se mira si ya llegó */
-    const j=await api('guardar',conRid(fm,d)),k=normc(c),nid=-Date.now();closeSheet();if(!D.cmap.has(k))D.cmap.set(k,c);
+    const j=await api('guardar',conRid(fm,d)),k=normc(c),nid=-Date.now(),ate=conMov(),cif=ate?cifras(c).map(x=>cifT(x[0])):0,baja=id=>{if(ate){closeSheet({en:destino(id,c,cif)});setTimeout(()=>{espR=0},90)}return ate};if(!ate)closeSheet();if(!D.cmap.has(k))D.cmap.set(k,c);
     /* compartido (antes o ahora): cambian las filas, no solo sus cifras. Se ponen como han quedado en la hoja: lo que pagaste por otros y, justo debajo, tu parte (si no es 0 €) */
     if(sh||wc){const a=recDe(j);cambiaFilas(!r?[]:!sh?[r]:sh.cero?[sh.adv]:[r,sh.adv],wc&&pt?[{id:a.id-1,f:a.f,ts:a.ts,t:'Traspaso',c:'Compartido',c0:'Compartido',s:sh?sh.et:etLibre(d.etiqueta),m:r2(m-pt),n:POR_OTROS},a]:[a]);
-      render(false);if(!r)rowIn(a.id);toast(clean(j.mensaje)||'Guardado',r?0:desNuevo(j));load();return}
+      espR=ate?200:0;sinL=ate;render(false);sinL=false;if(!baja(a.id)&&!r)rowIn(a.id);toast(clean(j.mensaje)||'Guardado',r?0:desNuevo(j));load();return}
     if(r)saldoMov(r,-1);const cd=D.cmap.get(k);let q=r;
     if(r){Object.assign(r,{t,m:mm,c:cd,c0:c,s:d.subcategoria,n:d.notas,f});if(j.chk){r.raw=j.chk;if(j.chk[6])r.ts=+j.chk[6]}else delete r.raw;delete r._q}
     else D.R.push(q={id:nid,f,t,c:cd,c0:c,s:d.subcategoria,m:mm,n:d.notas,tmp:1});
     saldoMov(q,1);
-    reindex();render(false);if(!r)rowIn(nid);toast(r?clean(j.mensaje)||'Guardado':'Apuntado en '+cd,r?0:desNuevo(j));load()}
+    reindex();espR=ate?200:0;sinL=ate;render(false);sinL=false;if(!baja(r?r.id:nid)&&!r)rowIn(nid);toast(r?clean(j.mensaje)||'Guardado':'Apuntado en '+cd,r?0:desNuevo(j));load()}
   catch(x){if(isChg(x)){closeSheet();toast(CHG);load(true)}else{if(x.red)fm.cayo=1;toast(x.red?SINRED():x.message)}}finally{busy(b,0)}
 }
 /* «Deshacer» lo que se acaba de apuntar: se borra esa fila (y su «Compartido»), si sigue siendo la misma */
@@ -2331,8 +2592,8 @@ async function deshace(bo,r,sh,otra){try{
   catch(x){if(x.red)avisoRe('Aún no se ha podido recuperar',()=>deshace(bo,r,sh,1));else toast(x.message)}}
 
 /* altas y bajas animadas en las listas */
-function rowIn(id){if(RM())return;const e=$(`#v-${st.tab} .row[data-id="${id}"]`);if(e){e.classList.add('rowin');animUntil=Math.max(animUntil,Date.now()+750)}}
-async function rowOut(id){const e=$(`#v-${st.tab} .row[data-id="${id}"]`);if(!e||RM())return;const r=e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
+function rowIn(id){if(RM()||st.tab==='movs'&&conMov())return;const e=$(`#v-${st.tab} .row[data-id="${id}"]`);if(e){e.classList.add('rowin');animUntil=Math.max(animUntil,performance.now()+750)}}
+async function rowOut(id){const e=$(`#v-${st.tab} .row[data-id="${id}"]`);if(!e||RM())return;if(st.tab==='movs'&&conMov()){await wait(170);return}const r=e.getBoundingClientRect();if(r.bottom<0||r.top>innerHeight)return;
   await new Promise(s=>setTimeout(s,200));e.style.overflow='hidden';
   await e.animate([{opacity:1,maxHeight:r.height+'px'},{opacity:0,maxHeight:'0px',minHeight:'0px',paddingTop:'0px',paddingBottom:'0px'}],{duration:320,easing:'cubic-bezier(.3,0,.2,1)',fill:'forwards'}).finished.catch(()=>{})}
 /* detalle de categoría */
@@ -2344,7 +2605,7 @@ function openCat(c){
   let bud='';if(lim&&m){const q=tot/lim,cur=curP(),left=cur?dim(st.Y,st.M)-now.getDate()+1:0,rest=lim-tot;
     bud=`<div class="row budr nt" style="margin-top:6px"><span class="rt"><b>Presupuesto</b><small class="wrap${pasa(tot,lim)?' neg':''}">${pasa(tot,lim)?'Te has pasado '+$m(tot-lim):'Quedan '+$m(rest)+(cur&&left>1&&rest>0&&c!=='Suscripciones'?', '+$m(rest/left)+' al día':'')}</small></span><span class="amt2"><b class="num money">${eur(tot)}</b><small class="money">de ${eurL(lim)}</small></span>${pbarH(tot,lim,st.Y,st.M,c,'margin-left:0')}</div>`}
   sheet(`${shH(esc(c),m?cap(MES[st.M-1])+' de '+st.Y:'Año '+st.Y,tile(c,undefined,'lg'))}
-  <div class="stats s3" style="margin:0 0 4px"><div><span>${m?'Este mes':'Este año'}</span><b class="num money">${eur(tot)}</b></div><div><span>Media</span><b class="num money">${avg?eur0(avg):'—'}</b><small>${m?(prev.length?prev.length+(prev.length===1?' mes':' meses'):''):'al mes'}</small></div><div><span>Del gasto</span><b class="num">${pct(tot,all)}</b></div></div>
+  <div class="stats s3" style="margin:0 0 4px"><div><span>${m?'Este mes':'Este año'}</span><b class="num money${larg(tot)}">${eur(tot)}</b></div><div><span>Media</span><b class="num money">${avg?eur0(avg):'—'}</b><small>${m?(prev.length?prev.length+(prev.length===1?' mes':' meses'):''):'al mes'}</small></div><div><span>Del gasto</span><b class="num">${pct(tot,all)}</b></div></div>
   <div class="mbw" style="--c:${col}">${ser.map(x=>`<div class="mbc${x.on?' on':''}">${x.on&&x.v?`<b class="money">${eur0(x.v)}</b>`:''}<i style="height:${x.v>0?Math.max(5,x.v/mx*84).toFixed(0):0}px"></i><span>${x.l}</span></div>`).join('')}</div>${bud}
   ${D.ver>=3?`<form id="bf" novalidate autocomplete="off" style="margin-top:14px"><div class="fld" style="margin-bottom:4px"><span>Límite al mes <em>(opcional)</em></span><div class="drow"><input class="inp num" id="bl" inputmode="decimal" placeholder="Sin límite" value="${lim?ed(lim):''}" aria-label="Límite al mes en euros"><button class="btn btn-p" type="submit" id="bsave" style="height:48px;padding:0 18px"><span>Guardar</span></button></div></div>${lim?'<button type="button" class="link" data-act="budoff">Quitar el límite</button>':''}</form>`:''}
   <p class="sub">${g.length?nMov(g.length):'Movimientos'}</p><div class="list">${g.length?g.slice(0,60).map(r=>mvRow(r)).join(''):emptyH('receipt','Sin gastos en esta categoría','')}</div>`,{detent:1});
@@ -2591,7 +2852,7 @@ function openGoalForm(o){gs={o:o||null,sign:1};
    ${o?'<button type="button" class="btn btn-d wide" data-act="goaldel" style="margin-top:10px"><span>Eliminar objetivo</span></button>':''}
   </form>`);
   syncAmt('gom','goamtm');if(!o&&FINE())$('#gon').focus()}
-function setGoals(a){D.goals=mkGoals(a);const k=LS.get('fin_d',null);if(k&&k.j){k.j.objetivos=a;LS.set('fin_d',k)}}
+function setGoals(a){ultJ='';D.goals=mkGoals(a);const k=LS.get('fin_d',null);if(k&&k.j){k.j.objetivos=a;LS.set('fin_d',k)}}
 async function saveGoalForm(){const o=gs&&gs.o,n=$('#gon').value.trim().replace(/\s+/g,' '),meta=r2(num($('#gom').value)),f=$('#gofe').value,b=$('#gosave');
   if(!n){bad('#gon');toast('Ponle un nombre');return}
   if(!(meta>0)){bad('#goamtw');toast('Escribe cuánto quieres ahorrar');return}
@@ -2614,7 +2875,7 @@ function openBudAdd(){
 function budHint(){const e=$('#bhint'),i=$('#bc');if(!e||!i)return;const k=norm(i.value.trim());$$('#bchips .chip').forEach(b=>b.classList.toggle('on',!!k&&norm(b.dataset.bc)===k));
   const c=k&&D.cmap.get(k);if(!c){e.textContent='';return}const H=hist3(now.getFullYear(),now.getMonth()+1),q=H.length,s=H.reduce((x,h)=>x+(CG(h.r)[c]||0)*(h.d0?h.n/(h.n-h.d0+1):1),0);
   e.innerHTML=(q?`Sueles gastar unos ${$m0(s/q)} al mes en ${esc(c)}.`:'')+(c in D.bud?` Ya tiene un límite de ${$m0(D.bud[c])}: se cambiará.`:'')}
-function setBud(p){D.bud=budOf(p);for(const n of Object.keys(p||{})){const k=normc(String(n).trim());if(!D.cmap.has(k))D.cmap.set(k,String(n).trim())}const k=LS.get('fin_d',null);if(k&&k.j){k.j.presupuestos=p;LS.set('fin_d',k)}}
+function setBud(p){ultJ='';D.bud=budOf(p);for(const n of Object.keys(p||{})){const k=normc(String(n).trim());if(!D.cmap.has(k))D.cmap.set(k,String(n).trim())}const k=LS.get('fin_d',null);if(k&&k.j){k.j.presupuestos=p;LS.set('fin_d',k)}}
 async function saveBud(off,btn){const ci=bs.c||($('#bc')?$('#bc').value.trim().replace(/\s+/g,' '):''),b=btn||$('#bsave');
   if(!ci){bad('#bc');toast('Elige una categoría');return}
   const c=bs.c||canonCat(ci,'Gasto').c;let lim=0;
@@ -2676,7 +2937,7 @@ async function saveCfg(){const url=$('#surl').value.trim().split('?')[0],tok=$('
   busy(b,1);try{const j=await testCfg(url,tok);cfg={url,token:tok};LS.set('fin_cfg',cfg);LS.set('fin_d',{t:Date.now(),j});setData(j);last=Date.now();msg.err='';drawMsg();render();o.className='sgs pos';o.textContent=conN();const s=$('#sconS');if(s)s.textContent=o.textContent;const d=$('#conn .cnd');if(d)d.classList.remove('off');toast('Conexión guardada')}
   catch(x){o.className='sgs neg';o.textContent=x.message}finally{busy(b,0)}}
 function setTheme(t){st.theme=t;LS.set('fin_theme',t);applyTheme(t);$$('#thseg button').forEach(b=>b.classList.toggle('on',b.dataset.th===t))}
-function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;  franja()}
+function applyTheme(t){const r=document.documentElement;if(t==='light'||t==='dark')r.dataset.theme=t;else delete r.dataset.theme;FRC={};franja()}
 function setPriv(v){priv=v;LS.set('fin_priv',v);document.body.classList.toggle('priv',v);topbar();$$('.sw[data-act="priv"]').forEach(s=>s.checked=v);toast(v?'Importes ocultos':'Importes visibles')}
 function csv(){if(!D||!D.R.length){toast('No hay movimientos que exportar');return}
   const q=v=>{const s=String(v??'');return /[;"\n\r]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s};
@@ -2835,13 +3096,23 @@ function gestures(){
     if(dy>90){wClose();return}if(dt<300)wShow(wi+(x<innerWidth/3?-1:1));else wGo()});
   w.addEventListener('pointercancel',()=>{if(!wpd)return;wpd=null;w.classList.remove('pa');wGo()});
   /* arrastrar la hoja: entre media altura y completa, o hacia abajo para cerrarla (según la velocidad del dedo) */
-  const pn=$('#panel');let y0=null,dy=0,hs=[],base=0;
-  pn.addEventListener('touchstart',e=>{y0=null;if(FINE()||closing||pn.classList.contains('zm'))return;const r=pn.getBoundingClientRect(),ty=e.touches[0].clientY,mid=det&&det.s==='m';
+  const pn=$('#panel');let y0=null,dy=0,hs=[],base=0,co=null;
+  /* mientras crece o vuelve a su sitio, el dedo la para donde esté y la lleva hacia un lado o hacia el otro; al soltar, sigue o se da la vuelta. co.f: cuánto está abierta (de 0 a 1) */
+  const largo=()=>Math.min(460,innerHeight*.58),
+    coge=(e,y)=>{const p=aca(zoP());co={z:zo,y,ab:!closing,f:closing?1-p:p,hs:[[y,e.timeStamp]]};pn.style.overflow='hidden';zoMano(p)},   // mientras la lleva el dedo, lo de dentro no se desplaza a la vez
+    deja=()=>{co=null;pn.style.overflow=''},
+    lleva=(e,y)=>{if(zo!==co.z){deja();return}co.hs.push([y,e.timeStamp]);if(co.hs.length>6)co.hs.shift();co.q=aca(co.f-(y-co.y)/largo(),.001,.999);zoMano(co.ab?co.q:1-co.q)},
+    suelta=()=>{const c=co,a=c.hs[0],b=c.hs[c.hs.length-1],v=b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1])/largo():0,q=c.q===undefined?c.f:c.q;deja();if(zo!==c.z)return;
+      /* un toque sin mover la deja seguir; si ya había vuelto casi del todo a su fila, es que se quiere abrir otra vez */
+      const ab=c.q===undefined?c.ab||q<.15:q-v*160>.5;if(ab===c.ab)zoSigue(ab?-v:v);else if(ab)reabre(-v);else closeSheet({vel:v/q})};
+  pn.addEventListener('touchstart',e=>{y0=null;co=null;if(FINE())return;if(zo&&!closing&&zoP()>.985)zo.fin();   // ya se ve quieta: es como si lo estuviera
+    if(zo&&!e.target.closest('input,select,textarea,.tec,.hz')){coge(e,e.touches[0].clientY);return}if(closing||pn.classList.contains('zm'))return;const r=pn.getBoundingClientRect(),ty=e.touches[0].clientY,mid=det&&det.s==='m';
     if(e.target.closest('input,select,textarea,.chips,.chart,.hz,.tec')||(!mid&&(ty-r.top>(pn.classList.contains('full')?190:70)||pn.scrollTop>0)))return;
     y0=ty;dy=0;base=mid?det.off:0;hs=[[ty,e.timeStamp]];pn.classList.add('drag')},{passive:true});
-  pn.addEventListener('touchmove',e=>{if(y0==null)return;const y=e.touches[0].clientY;dy=y-y0;hs.push([y,e.timeStamp]);if(hs.length>6)hs.shift();
+  pn.addEventListener('touchmove',e=>{if(co){lleva(e,e.touches[0].clientY);return}if(y0==null)return;const y=e.touches[0].clientY;dy=y-y0;hs.push([y,e.timeStamp]);if(hs.length>6)hs.shift();
     let pos=base+dy;if(pos<0)pos=det?pos*.22:0;pn.style.transform=`translateY(${pos}px)`},{passive:true});
-  pn.addEventListener('touchend',()=>{if(y0==null)return;pn.classList.remove('drag');y0=null;const a=hs[0],b=hs[hs.length-1],v=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0,pos=Math.max(0,base+dy);
+  pn.addEventListener('touchcancel',()=>{if(co)suelta()},{passive:true});
+  pn.addEventListener('touchend',()=>{if(co){suelta();return}if(y0==null)return;pn.classList.remove('drag');y0=null;const a=hs[0],b=hs[hs.length-1],v=b&&a&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0,pos=Math.max(0,base+dy);
     if(det){const pr=pos+v*140;if(pr<det.off*.5)goDet('l');else if(pr<det.off+120&&!(v>.9&&pos>det.off))goDet('m');else closeSheet({v:Math.max(v,.9),dy:pos});return}
     if(dy>110||(v>.5&&dy>24))closeSheet({v:Math.max(v,.9),dy});else pn.style.transform=''},{passive:true});
   $('#grab').addEventListener('click',()=>{if(det)goDet(det.s==='m'?'l':'m')});
@@ -2852,13 +3123,15 @@ function gestures(){
     const s=det&&det.s;setDet(detW);if(det&&s==='l')goDet('l');if(document.body.classList.contains('shp')||$('#main').style.clipPath){if(PH()&&!RM())back(true);else back(false)}});
   /* deslizar para cambiar de periodo: el mes sigue al dedo y encaja al soltar */
   let s=null;const m=$('#main');
-  m.addEventListener('touchstart',e=>{s=e.touches.length===1&&!pgAct()&&!e.target.closest('.chips,.chart,.hz,input,select,textarea')?{x:e.touches[0].clientX,y:e.touches[0].clientY,lock:0,dx:0,hs:[]}:null},{passive:true});
+  m.addEventListener('touchstart',e=>{s=e.touches.length===1&&!pgAct()&&!e.target.closest('.chips,.chart,.hz,input,select,textarea')?{x:e.touches[0].clientX,y:e.touches[0].clientY,lock:0,dx:0,hs:[],b:0,o:1}:null;
+    /* si el mes aún se está moviendo, el dedo lo para donde esté y sigue desde ahí */
+    if(!s)return;const v=$('#v-'+st.tab),a=v._sl;if(a&&a.playState==='running'){a.pause();const c=getComputedStyle(v);s.a=a;s.b=new DOMMatrix(c.transform).m41;s.o=+c.opacity}},{passive:true});
   m.addEventListener('touchmove',e=>{if(!s)return;const t=e.touches[0],dx=t.clientX-s.x,dy2=t.clientY-s.y;
-    if(!s.lock){if(Math.abs(dx)<10&&Math.abs(dy2)<10)return;s.lock=Math.abs(dx)>Math.abs(dy2)*1.15&&D?1:-1;if(s.lock===1){s.v=$('#v-'+st.tab);s.can=[!$('#prev').disabled,!$('#next').disabled];swiping=true;s.v.getAnimations().forEach(x=>x.cancel())}}
+    if(!s.lock){if(Math.abs(dx)<10&&Math.abs(dy2)<10)return;s.lock=Math.abs(dx)>Math.abs(dy2)*1.15&&D?1:-1;if(s.lock===-1&&s.a)s.a.play();if(s.lock===1){s.v=$('#v-'+st.tab);s.can=[!$('#prev').disabled,!$('#next').disabled];swiping=true;s.v.getAnimations().forEach(x=>x.cancel())}}
     if(s.lock!==1)return;if(e.cancelable)e.preventDefault();
-    const d=dx<0?1:-1,ok=d>0?s.can[1]:s.can[0];s.dx=ok?dx:dx*.22;s.hs.push([t.clientX,e.timeStamp]);if(s.hs.length>6)s.hs.shift();
-    if(!RM()){s.v.style.transform=`translateX(${s.dx}px)`;s.v.style.opacity=String(1-Math.min(.4,Math.abs(s.dx)/innerWidth*.6))}},{passive:false});
-  const endSwipe=()=>{const S=s;s=null;swiping=false;if(!S||S.lock!==1)return;
+    const x=s.b+dx,d=x<0?1:-1,ok=d>0?s.can[1]:s.can[0];s.dx=ok?x:x*.22;s.hs.push([t.clientX,e.timeStamp]);if(s.hs.length>6)s.hs.shift();
+    if(!RM()){s.v.style.transform=`translateX(${s.dx}px)`;s.v.style.opacity=String(Math.min(1-Math.min(.4,Math.abs(s.dx)/innerWidth*.6),s.o+Math.abs(dx)/160))}},{passive:false});
+  const endSwipe=()=>{const S=s;s=null;swiping=false;if(S&&S.a&&!S.lock)S.a.play();if(!S||S.lock!==1)return;
     const a=S.hs[0],b=S.hs[S.hs.length-1],v=a&&b&&b[1]>a[1]?(b[0]-a[0])/(b[1]-a[1]):0,d=S.dx<0?1:-1,ok=d>0?S.can[1]:S.can[0],W=innerWidth,v0=S.v,
       go=ok&&(Math.abs(S.dx)>W*.28||(Math.abs(v)>.4&&Math.sign(v)===-d&&Math.abs(S.dx)>24));
     const from=v0.style.transform,op=+(v0.style.opacity||1);v0.style.transform='';v0.style.opacity='';
@@ -2879,7 +3152,7 @@ function gestures(){
 /* ---------- eventos ---------- */
 let tecB=null;
 function onClick(e){
-  const t=e.target;let x;
+  const t=e.target;let x;if(t.closest('.view.sale'))return;
   if(t.closest('[data-share]')){wShare();return}
   if((x=t.closest('[data-tab]'))){goTab(x.dataset.tab);return}
   if((x=t.closest('[data-ft]'))){st.ft=x.dataset.ft;st.fc='';st.lim=80;drawMovs();return}
@@ -2897,13 +3170,13 @@ function onClick(e){
   const a=t.closest('[data-act]');if(!a||a.disabled)return;
   if(ZA.has(a.dataset.act)&&!shOpen())zf=zfrom(a);const K=a.dataset.k,M=()=>{const r=D&&D.R.find(z=>String(z.id)===a.dataset.id);if(r&&r.tmp){toast('Se está guardando en tu hoja…');return null}return r||null};let r;
   switch(a.dataset.act){
-    case'add':openMov();focusAmt();break;
-    case'nuevo':openMov(null,{t:a.dataset.t,comp:!!a.dataset.c});focusAmt();break;
+    case'add':brote=a;openMov();brote=null;focusAmt();break;
+    case'nuevo':brote=$('i',a)||a;openMov(null,{t:a.dataset.t,comp:!!a.dataset.c});brote=null;focusAmt();break;
     case'ct':{const i=+a.dataset.x;if(i===st.ct&&cuentas()[i][0]==='mes')openPer();else irCt(i);break}
     case'buscar':goTab('movs');$('#q').focus();break;
     case'ira':irA(K);break;
     case'mes':st.V='m';st.Y=+K.slice(0,4);st.M=+K.slice(5);st.lim=80;render();break;
-    case'am':haptic();st.am=+a.dataset.x;render();break;
+    case'am':haptic();if(conMov()&&+a.dataset.x!==st.am)cambiaAn(+a.dataset.x);else{st.am=+a.dataset.x;render()}break;
     case'verft':st.ft=a.dataset.t;st.fc='';goTab('movs');break;
     case'bsel':budSel(a.dataset.c);break;
     case'plmas':openPlMas();break;case'subs':openSubs();break;
@@ -3003,7 +3276,7 @@ async function welcome(){const url=$('#wurl').value.trim().split('?')[0],tok=$('
 /* ---------- arranque ---------- */
 function icons(){$$('[data-i]').forEach(e=>{e.outerHTML=ic(e.dataset.i,+e.dataset.s||22,+e.dataset.w||1.9)})}
 function start(fresh){$('#wel').hidden=true;$('#app').hidden=false;if(fresh)franja('');
-  if(!fresh){const c=LS.get('fin_d',null);if(c&&c.j){try{setData(c.j);last=c.t||0}catch(_){D=null}}}
+  if(!fresh){const c=LS.get('fin_d',null);if(c&&c.j){try{setData(c.j);last=c.t||0;ultJ=(/^\{"t":\d+,"j":(.*)\}$/s.exec(localStorage.getItem('fin_d'))||[])[1]||''}catch(_){D=null}}}
   drawMsg();render();enter();if(!fresh)load()}
 function init(){
   icons();$('#fondos').innerHTML=fondosH();fondoDe();
@@ -3027,7 +3300,12 @@ function init(){
   addEventListener('online',()=>{drawMsg();toast('Conexión recuperada');load()});addEventListener('offline',()=>{drawMsg();toast('Sin conexión: verás tus últimos datos guardados')});
   document.addEventListener('visibilitychange',()=>{if(document.hidden){hid=Date.now();return}const away=hid?Date.now()-hid:0;hid=0;if(away>60000)lock();if(!vigila()&&cfg&&(away>60000||Date.now()-last>120000))load()});
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>applyTheme(st.theme));
-  new ResizeObserver(debounce(()=>{const w=$('#main').clientWidth;if(w&&w!==rw){rw=w;if(D&&!$('#app').hidden){if((PH()?'m':'pc')!==disp){render(false);desde()}else{const c=$('#car');if(c)c.scrollLeft=st.ct*c.clientWidth;charts();vMovsAlto()}}}},150)).observe($('#main'));
+  new ResizeObserver(debounce(()=>{const w=$('#main').clientWidth,era=rw;if(!w||w===era)return;rw=w;satV=null;estrecha=innerWidth<900;if(!era||!D||$('#app').hidden)return;
+    if((PH()?'m':'pc')!==disp){render(false);desde()}else{const c=$('#car');if(c)c.scrollLeft=st.ct*c.clientWidth;charts();rev++;hecha[st.tab]=clave(st.tab);prepara()}},150)).observe($('#main'));
+  new ResizeObserver(e=>{barW=e[0].contentRect.width}).observe($('.tabbar'));
+  /* si estás tocando la pantalla, lo que se puede dejar para luego espera */
+  const tc=()=>{toq=performance.now()};['pointerdown','touchmove','wheel','keydown'].forEach(t=>addEventListener(t,tc,{passive:true,capture:true}));addEventListener('scroll',tc,{passive:true,capture:true});
+  addEventListener('touchstart',()=>{dedo=true;tc()},{passive:true,capture:true});['touchend','touchcancel'].forEach(t=>addEventListener(t,e=>{dedo=e.touches.length>0;tc()},{passive:true,capture:true}));
   gestures();setInterval(()=>{updFoot();vigila()},30000);
   if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
   lock();
